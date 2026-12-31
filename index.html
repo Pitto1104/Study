@@ -438,12 +438,12 @@
         let appData = null;
         let timerInterval = null;
         let elapsedSeconds = 0;
+        let timerStartTime = null; // 開始時刻のタイムスタンプ(ms)
+        let accumulatedSeconds = 0; // 一時停止前までの経過秒数
         let isRunning = false;
         let timerMode = 'stopwatch'; // 'stopwatch' | 'pomodoro'
         let audioCtx = null;
-
-        function getLocalDateKey(date = new Date()) {
-            const y = date.getFullYear();
+        const ACTIVE_TIMER_KEY = 'pixel_study_active_timer';
             const m = String(date.getMonth() + 1).padStart(2, '0');
             const d = String(date.getDate()).padStart(2, '0');
             return `${y}-${m}-${d}`;
@@ -873,26 +873,90 @@
         function startTimer() {
             if (isRunning) return;
             isRunning = true;
+            timerStartTime = Date.now();
+            saveActiveTimer();
             playSound('start');
             startPauseBtn.textContent = '一時停止';
             finishBtn.disabled = false;
             timerStatus.textContent = timerMode === 'pomodoro' ? 'ポモドーロ集中中...' : '連続勉強中...';
             avatarSvg.classList.add('animate-float');
 
-            timerInterval = setInterval(() => {
-                elapsedSeconds++;
-                updateTimerDisplay();
+            timerInterval = setInterval(syncTimerTick, 1000);
+        }
 
-                if (timerMode === 'pomodoro' && elapsedSeconds >= POMODORO_SECONDS) {
-                    finishSession(true);
+        function syncTimerTick() {
+            if (!isRunning || !timerStartTime) return;
+            const nowElapsed = Math.floor((Date.now() - timerStartTime) / 1000);
+            elapsedSeconds = accumulatedSeconds + nowElapsed;
+            updateTimerDisplay();
+
+            if (timerMode === 'pomodoro' && elapsedSeconds >= POMODORO_SECONDS) {
+                elapsedSeconds = POMODORO_SECONDS;
+                finishSession(true);
+            }
+        }
+
+        function saveActiveTimer() {
+            try {
+                localStorage.setItem(ACTIVE_TIMER_KEY, JSON.stringify({
+                    isRunning,
+                    timerStartTime,
+                    accumulatedSeconds,
+                    timerMode
+                }));
+            } catch (e) {}
+        }
+
+        function clearActiveTimer() {
+            try {
+                localStorage.removeItem(ACTIVE_TIMER_KEY);
+            } catch (e) {}
+        }
+
+        function restoreActiveTimer() {
+            try {
+                const raw = localStorage.getItem(ACTIVE_TIMER_KEY);
+                if (!raw) return;
+                const state = JSON.parse(raw);
+                timerMode = state.timerMode || 'stopwatch';
+                accumulatedSeconds = state.accumulatedSeconds || 0;
+
+                const modeStopwatchBtn = document.getElementById('modeStopwatch');
+                const modePomodoroBtn = document.getElementById('modePomodoro');
+                if (timerMode === 'pomodoro') {
+                    modePomodoroBtn.classList.add('pixel-btn-accent');
+                    modeStopwatchBtn.classList.remove('pixel-btn-accent');
                 }
-            }, 1000);
+
+                if (state.isRunning && state.timerStartTime) {
+                    timerStartTime = state.timerStartTime;
+                    isRunning = true;
+                    startPauseBtn.textContent = '一時停止';
+                    finishBtn.disabled = false;
+                    timerStatus.textContent = timerMode === 'pomodoro' ? 'ポモドーロ集中中...' : '連続勉強中...';
+                    avatarSvg.classList.add('animate-float');
+                    syncTimerTick();
+                    if (isRunning) {
+                        timerInterval = setInterval(syncTimerTick, 1000);
+                    }
+                } else if (accumulatedSeconds > 0) {
+                    elapsedSeconds = accumulatedSeconds;
+                    startPauseBtn.textContent = '再開';
+                    finishBtn.disabled = false;
+                    timerStatus.textContent = '一時停止中（再開するか記録して終了）';
+                    updateTimerDisplay();
+                }
+            } catch (e) {}
         }
 
         function pauseTimer() {
             if (!isRunning) return;
+            syncTimerTick();
             isRunning = false;
+            accumulatedSeconds = elapsedSeconds;
+            timerStartTime = null;
             clearInterval(timerInterval);
+            saveActiveTimer();
             playSound('pause');
             startPauseBtn.textContent = '再開';
             timerStatus.textContent = '一時停止中（再開するか記録して終了）';
@@ -901,10 +965,14 @@
 
         function finishSession(isPomodoroComplete = false) {
             if (isRunning) {
+                syncTimerTick();
                 isRunning = false;
                 clearInterval(timerInterval);
             }
             avatarSvg.classList.remove('animate-float');
+            clearActiveTimer();
+            accumulatedSeconds = 0;
+            timerStartTime = null;
 
             if (elapsedSeconds < 1) {
                 startPauseBtn.textContent = 'スタート';
@@ -974,126 +1042,12 @@
             appData = loadData();
             applyTheme(appData.theme || 'matte');
             updateUI();
+            restoreActiveTimer();
 
-            // スタート / 一時停止
-            startPauseBtn.addEventListener('click', () => {
-                if (isRunning) pauseTimer();
-                else startTimer();
-            });
-
-            // 記録して終了
-            finishBtn.addEventListener('click', () => finishSession(false));
-
-            // モード切替
-            const modeStopwatchBtn = document.getElementById('modeStopwatch');
-            const modePomodoroBtn = document.getElementById('modePomodoro');
-
-            modeStopwatchBtn.addEventListener('click', () => {
-                if (isRunning) return;
-                playSound('click');
-                timerMode = 'stopwatch';
-                elapsedSeconds = 0;
-                modeStopwatchBtn.classList.add('pixel-btn-accent');
-                modePomodoroBtn.classList.remove('pixel-btn-accent');
-                updateTimerDisplay();
-            });
-
-            modePomodoroBtn.addEventListener('click', () => {
-                if (isRunning) return;
-                playSound('click');
-                timerMode = 'pomodoro';
-                elapsedSeconds = 0;
-                modePomodoroBtn.classList.add('pixel-btn-accent');
-                modeStopwatchBtn.classList.remove('pixel-btn-accent');
-                updateTimerDisplay();
-            });
-
-            // サウンド切替
-            document.getElementById('soundToggleBtn').addEventListener('click', () => {
-                appData.soundOn = !appData.soundOn;
-                saveData();
-                updateUI();
-                if (appData.soundOn) playSound('click');
-            });
-
-            // テーマモーダル
-            const themeModal = document.getElementById('themeModal');
-            document.getElementById('themeBtn').addEventListener('click', () => {
-                playSound('click');
-                themeModal.classList.remove('hidden');
-            });
-            document.getElementById('closeThemeModal').addEventListener('click', () => {
-                playSound('click');
-                themeModal.classList.add('hidden');
-            });
-            document.querySelectorAll('.theme-option').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    playSound('click');
-                    applyTheme(btn.dataset.setTheme);
-                });
-            });
-
-            // 目標設定
-            document.getElementById('goalEditBtn').addEventListener('click', () => {
-                playSound('click');
-                showModal(
-                    '1日の目標時間設定',
-                    '1日に勉強したい目標時間（分）を入力してください：',
-                    {
-                        showInput: true,
-                        showCancel: true,
-                        defaultValue: appData.dailyGoalMinutes,
-                        onOk: (val) => {
-                            const num = parseInt(val, 10);
-                            if (!isNaN(num) && num >= 1 && num <= 1440) {
-                                appData.dailyGoalMinutes = num;
-                                saveData();
-                                updateUI();
-                            }
-                        }
-                    }
-                );
-            });
-
-            // データ初期化
-            document.getElementById('resetDataBtn').addEventListener('click', () => {
-                playSound('click');
-                showModal(
-                    'データの初期化',
-                    '今週の記録と累計レベルをすべて削除してよろしいですか？',
-                    {
-                        showCancel: true,
-                        onOk: () => {
-                            localStorage.removeItem(STORAGE_KEY);
-                            appData = createDefaultData();
-                            saveData();
-                            elapsedSeconds = 0;
-                            if (isRunning) pauseTimer();
-                            updateUI();
-                        }
-                    }
-                );
-            });
-
-            // 全画面モード切替
-            const fullscreenBtn = document.getElementById('fullscreenBtn');
-            function toggleFocusMode() {
-                playSound('click');
-                const entering = !document.body.classList.contains('focus-mode');
-                document.body.classList.toggle('focus-mode', entering);
-                fullscreenBtn.textContent = entering ? '戻す' : '全画面';
-                if (entering && document.documentElement.requestFullscreen) {
-                    document.documentElement.requestFullscreen().catch(() => {});
-                } else if (!entering && document.fullscreenElement && document.exitFullscreen) {
-                    document.exitFullscreen().catch(() => {});
-                }
-            }
-            fullscreenBtn.addEventListener('click', toggleFocusMode);
-
-            document.addEventListener('fullscreenchange', () => {
-                if (!document.fullscreenElement && document.body.classList.contains('focus-mode')) {
-                    document.body.classList.remove('focus-mode');
-                    fullscreenBtn.textContent = '全画面';
+            // タブやアプリに戻ってきた時に即座に時刻を同期
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && isRunning) {
+                    syncTimerTick();
                 }
             });
         });
