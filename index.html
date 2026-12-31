@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="matte">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PIXEL STUDY TIMER</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- ピクセルフォント読み込み -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================
+           テーマ定義 (6種類: 視認性を改善したマット配色)
+           ========================================= */
+        :root[data-theme="matte"] {
+            --bg-color: #1c1d21;
+            --panel-bg: #26282e;
+            --panel-border: #525663;
+            --text-main: #f1f5f9;
+            --text-sub: #a1a8b8;
+            --accent: #a5b4fc;
+            --accent-hover: #c7d2fe;
+            --danger: #b85c5c;
+            --shadow: #111215;
+            --bar-bg: #16171a;
+        }
+        :root[data-theme="slate"] {
+            --bg-color: #161e29;
+            --panel-bg: #1f2a38;
+            --panel-border: #485b73;
+            --text-main: #f1f5f9;
+            --text-sub: #9fb2c7;
+            --accent: #7dd3fc;
+            --accent-hover: #bae6fd;
+            --danger: #c06068;
+            --shadow: #0d121a;
+            --bar-bg: #121821;
+        }
+        :root[data-theme="forest"] {
+            --bg-color: #18241d;
+            --panel-bg: #223329;
+            --panel-border: #4b6e59;
+            --text-main: #ecfdf5;
+            --text-sub: #a3c2ae;
+            --accent: #86efac;
+            --accent-hover: #bbf7d0;
+            --danger: #b85c5c;
+            --shadow: #0f1712;
+            --bar-bg: #131c17;
+        }
+        :root[data-theme="night"] {
+            --bg-color: #151624;
+            --panel-bg: #1f2136;
+            --panel-border: #4a4f78;
+            --text-main: #f3f4f6;
+            --text-sub: #a6aac9;
+            --accent: #c4b5fd;
+            --accent-hover: #ddd6fe;
+            --danger: #c25e6d;
+            --shadow: #0c0d17;
+            --bar-bg: #10111c;
+        }
+        :root[data-theme="sunset"] {
+            --bg-color: #261b1c;
+            --panel-bg: #362628;
+            --panel-border: #6e5054;
+            --text-main: #fdf2f2;
+            --text-sub: #ccaeb0;
+            --accent: #fdba74;
+            --accent-hover: #fed7aa;
+            --danger: #c45858;
+            --shadow: #171011;
+            --bar-bg: #1c1415;
+        }
+        :root[data-theme="gameboy"] {
+            --bg-color: #1a2e1a;
+            --panel-bg: #274227;
+            --panel-border: #6b963d;
+            --text-main: #e6f5c9;
+            --text-sub: #a8c973;
+            --accent: #b8e04c;
+            --accent-hover: #d2f078;
+            --danger: #8a7335;
+            --shadow: #101c10;
+            --bar-bg: #142414;
+        }
+
+        /* =========================================
+           ベース・角丸ピクセルUIスタイル
+           ========================================= */
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'DotGothic16', sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            transition: background-color 0.2s, color 0.2s;
+            overflow-x: hidden;
+        }
+        .font-pixel-en {
+            font-family: 'Press Start 2P', monospace;
+        }
+        .pixel-box {
+            background-color: var(--panel-bg);
+            border: 3px solid var(--panel-border);
+            border-radius: 8px;
+            box-shadow: 0 4px 0px var(--shadow), 4px 4px 0px var(--shadow);
+            position: relative;
+        }
+        .pixel-btn {
+            background-color: var(--panel-bg);
+            color: var(--text-main);
+            border: 3px solid var(--panel-border);
+            border-radius: 6px;
+            box-shadow: 0 3px 0px var(--shadow);
+            font-family: 'DotGothic16', sans-serif;
+            cursor: pointer;
+            transition: transform 0.05s, box-shadow 0.05s, background-color 0.1s;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .pixel-btn:hover:not(:disabled) {
+            background-color: var(--panel-border);
+        }
+        .pixel-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0px var(--shadow);
+        }
+        .pixel-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .pixel-btn-accent {
+            background-color: var(--accent);
+            color: #111215;
+            border-color: var(--text-main);
+        }
+        .pixel-btn-accent:hover:not(:disabled) {
+            background-color: var(--accent-hover);
+        }
+        .pixel-btn-danger {
+            background-color: var(--danger);
+            color: #fff;
+            border-color: var(--panel-border);
+        }
+        .pixel-input {
+            background-color: var(--bar-bg);
+            color: var(--text-main);
+            border: 2px solid var(--panel-border);
+            border-radius: 6px;
+            font-family: 'DotGothic16', sans-serif;
+            outline: none;
+        }
+        .pixel-input:focus {
+            border-color: var(--accent);
+        }
+
+        /* アニメーション */
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+        .animate-blink {
+            animation: blink 1.2s step-end infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-float {
+            animation: float 1.6s steps(2, end) infinite;
+        }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: pop 0.4s steps(3, end);
+        }
+
+        /* スクロールバー */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bar-bg);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--panel-border);
+        }
+
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(2px);
+        }
+
+        /* 全画面集中モード */
+        body.focus-mode header,
+        body.focus-mode #avatarSection,
+        body.focus-mode #statsSection,
+        body.focus-mode #chartSection,
+        body.focus-mode #logSection {
+            display: none !important;
+        }
+        body.focus-mode {
+            justify-content: center;
+            padding: 1rem;
+        }
+        body.focus-mode .max-w-2xl {
+            max-width: 100%;
+            width: 100%;
+            height: 100%;
+            justify-content: center;
+        }
+        body.focus-mode main {
+            border-width: 4px;
+            padding: 1.5rem 0.75rem;
+            min-height: 85vh;
+            width: 100%;
+            max-width: 100%;
+            justify-content: center;
+            overflow: hidden;
+        }
+        body.focus-mode #timerDisplay {
+            font-size: clamp(1.6rem, 9vw, 6rem);
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-6 flex flex-col items-center">
+
+    <div class="w-full max-w-2xl flex flex-col gap-4 sm:gap-5">
+
+        <!-- ヘッダー -->
+        <header class="pixel-box p-3 sm:p-4 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex flex-col">
+                <h1 class="font-pixel-en text-xs sm:text-sm tracking-wider" style="color: var(--accent);">
+                    PIXEL STUDY
+                </h1>
+                <span class="text-xs mt-1" style="color: var(--text-sub);">毎週月曜リセット</span>
+            </div>
+
+            <!-- ツールボタン群 (サウンド / テーマ) -->
+            <div class="flex items-center gap-2">
+                <button id="soundToggleBtn" class="pixel-btn px-2 py-1.5 text-xs sm:text-sm" title="効果音 ON/OFF">
+                    音: ON
+                </button>
+                <button id="themeBtn" class="pixel-btn px-2 py-1.5 text-xs sm:text-sm">
+                    テーマ
+                </button>
+            </div>
+        </header>
+
+        <!-- キャラクター & レベル表示バー -->
+        <section id="avatarSection" class="pixel-box p-3 flex items-center gap-4">
+            <!-- ピクセルアート風アバター SVG -->
+            <div class="w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center border-2 rounded-md shrink-0" style="background: var(--bar-bg); border-color: var(--panel-border);">
+                <svg id="avatarSvg" viewBox="0 0 16 16" class="w-10 h-10" shape-rendering="crispEdges">
+                    <!-- 頭部 -->
+                    <rect x="4" y="2" width="8" height="2" fill="currentColor" style="color: var(--accent);" />
+                    <rect x="3" y="4" width="10" height="6" fill="currentColor" style="color: var(--text-main);" />
+                    <!-- 目 -->
+                    <rect x="5" y="6" width="2" height="2" fill="currentColor" style="color: var(--bg-color);" />
+                    <rect x="9" y="6" width="2" height="2" fill="currentColor" style="color: var(--bg-color);" />
+                    <!-- 体 -->
+                    <rect x="4" y="10" width="8" height="4" fill="currentColor" style="color: var(--accent);" />
+                    <rect x="5" y="14" width="2" height="2" fill="currentColor" style="color: var(--text-sub);" />
+                    <rect x="9" y="14" width="2" height="2" fill="currentColor" style="color: var(--text-sub);" />
+                </svg>
+            </div>
+
+            <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+                <div class="flex justify-between items-baseline text-xs sm:text-sm">
+                    <span id="rankText" class="font-bold truncate">LV.1 見習い</span>
+                    <span id="expText" class="text-[11px] shrink-0" style="color: var(--text-sub);">累計 0分</span>
+                </div>
+                <!-- EXPバー -->
+                <div class="w-full h-3 border-2 rounded p-0.5" style="background: var(--bar-bg); border-color: var(--panel-border);">
+                    <div id="expBarFill" class="h-full rounded-sm transition-all duration-300" style="width: 0%; background-color: var(--accent);"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- メインタイマーエリア -->
+        <main class="pixel-box p-5 sm:p-8 flex flex-col items-center gap-5">
+            <!-- モード切替 & 科目タグ & 全画面 -->
+            <div class="w-full flex flex-wrap justify-between items-center gap-3">
+                <div class="flex gap-2">
+                    <button id="modeStopwatch" class="pixel-btn px-3 py-1 text-xs sm:text-sm pixel-btn-accent">通常</button>
+                    <button id="modePomodoro" class="pixel-btn px-3 py-1 text-xs sm:text-sm">25分</button>
+                    <button id="fullscreenBtn" class="pixel-btn px-3 py-1 text-xs sm:text-sm">全画面</button>
+                </div>
+                <select id="subjectSelect" class="pixel-input px-2 py-1 text-xs sm:text-sm">
+                    <option value="一般">一般</option>
+                    <option value="英語">英語</option>
+                    <option value="数学・理系">数学・理系</option>
+                    <option value="プログラミング">プログラミング</option>
+                    <option value="資格・試験">資格・試験</option>
+                    <option value="読書">読書</option>
+                </select>
+            </div>
+
+            <!-- ステータス表示 -->
+            <div id="timerStatus" class="text-xs sm:text-sm px-3 py-1 border-2 rounded-md" style="background: var(--bar-bg); border-color: var(--panel-border); color: var(--text-sub);">
+                待機中 - スタートを押して開始
+            </div>
+
+            <!-- タイマー数字 -->
+            <div class="w-full text-center py-4 px-2 border-4 rounded-lg overflow-hidden" style="background: var(--bar-bg); border-color: var(--panel-border);">
+                <div id="timerDisplay" class="font-pixel-en text-2xl sm:text-5xl md:text-6xl tracking-wider sm:tracking-widest whitespace-nowrap" style="color: var(--accent);">
+                    00:00:00
+                </div>
+                <div id="newRecordBanner" class="hidden text-xs sm:text-sm mt-2 animate-blink font-bold" style="color: var(--accent);">
+                    NEW RECORD 更新中
+                </div>
+            </div>
+
+            <!-- コントロールボタン -->
+            <div class="flex flex-wrap justify-center gap-3 w-full">
+                <button id="startPauseBtn" class="pixel-btn pixel-btn-accent px-6 sm:px-8 py-3 text-base sm:text-lg font-bold flex-1 min-w-[140px] max-w-[220px]">
+                    スタート
+                </button>
+                <button id="finishBtn" class="pixel-btn px-5 sm:px-6 py-3 text-base sm:text-lg font-bold flex-1 min-w-[120px] max-w-[180px]" disabled>
+                    記録して終了
+                </button>
+            </div>
+        </main>
+
+        <!-- 記録カード (最大連続 / 1日合計 / 週間合計) -->
+        <section id="statsSection" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <!-- 今日の最大連続記録 -->
+            <div id="cardMaxStreak" class="pixel-box p-4 flex flex-col items-center text-center gap-1">
+                <span class="text-xs sm:text-sm" style="color: var(--text-sub);">今日の最大連続</span>
+                <span id="todayMaxDisplay" class="font-pixel-en text-lg sm:text-xl mt-1" style="color: var(--accent);">00:00:00</span>
+                <span class="text-[11px] mt-1" style="color: var(--text-sub);">1回の勉強で更新</span>
+            </div>
+
+            <!-- 今日の合計時間 -->
+            <div class="pixel-box p-4 flex flex-col items-center text-center gap-1">
+                <span class="text-xs sm:text-sm" style="color: var(--text-sub);">今日の合計</span>
+                <span id="todayTotalDisplay" class="font-pixel-en text-lg sm:text-xl mt-1">00:00:00</span>
+                <span id="todayGoalText" class="text-[11px] mt-1" style="color: var(--text-sub);">目標まであと 60分</span>
+            </div>
+
+            <!-- 今週の合計時間 -->
+            <div class="pixel-box p-4 flex flex-col items-center text-center gap-1">
+                <span class="text-xs sm:text-sm" style="color: var(--text-sub);">今週の合計</span>
+                <span id="weekTotalDisplay" class="font-pixel-en text-lg sm:text-xl mt-1">00:00:00</span>
+                <span id="weekBestDisplay" class="text-[11px] mt-1" style="color: var(--text-sub);">週間最大連続: 00:00</span>
+            </div>
+        </section>
+
+        <!-- 今週のグラフ (月〜日) -->
+        <section id="chartSection" class="pixel-box p-4 sm:p-5">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-sm sm:text-base font-bold">今週の勉強グラフ</h2>
+                <span id="weekRangeText" class="text-xs" style="color: var(--text-sub);">毎週月曜にリセット</span>
+            </div>
+            <div id="weeklyChart" class="grid grid-cols-7 gap-1.5 sm:gap-3 items-end h-36 pt-6 px-1 border-b-2" style="border-color: var(--panel-border);">
+                <!-- JSで棒グラフを生成 -->
+            </div>
+        </section>
+
+        <!-- 最近の勉強ログ & データ管理 -->
+        <section id="logSection" class="pixel-box p-4 sm:p-5 flex flex-col gap-3">
+            <div class="flex justify-between items-center">
+                <h2 class="text-sm sm:text-base font-bold">今週の記録ログ</h2>
+                <div class="flex gap-2">
+                    <button id="goalEditBtn" class="pixel-btn px-2 py-1 text-xs">目標設定</button>
+                    <button id="resetDataBtn" class="pixel-btn pixel-btn-danger px-2 py-1 text-xs">初期化</button>
+                </div>
+            </div>
+            <ul id="logList" class="flex flex-col gap-2 max-h-48 overflow-y-auto pr-1 text-xs sm:text-sm">
+                <!-- JSでログを生成 -->
+            </ul>
+        </section>
+
+    </div>
+
+    <!-- テーマ選択モーダル -->
+    <div id="themeModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <div class="pixel-box p-5 w-full max-w-sm flex flex-col gap-4">
+            <h3 class="text-base font-bold text-center">テーマを選択</h3>
+            <div class="grid grid-cols-2 gap-3">
+                <button class="pixel-btn p-3 text-sm theme-option" data-set-theme="matte">マットダーク</button>
+                <button class="pixel-btn p-3 text-sm theme-option" data-set-theme="slate">マットスレート</button>
+                <button class="pixel-btn p-3 text-sm theme-option" data-set-theme="forest">フォレスト</button>
+                <button class="pixel-btn p-3 text-sm theme-option" data-set-theme="night">ナイト</button>
+                <button class="pixel-btn p-3 text-sm theme-option" data-set-theme="sunset">サンセット</button>
+                <button class="pixel-btn p-3 text-sm theme-option" data-set-theme="gameboy">レトロGB</button>
+            </div>
+            <button id="closeThemeModal" class="pixel-btn pixel-btn-accent p-2 text-sm">とじる</button>
+        </div>
+    </div>
+
+    <!-- 汎用メッセージ / 入力モーダル (alert/confirm代替) -->
+    <div id="msgModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <div class="pixel-box p-5 w-full max-w-sm flex flex-col gap-4 text-center">
+            <h3 id="msgModalTitle" class="text-base font-bold" style="color: var(--accent);">お知らせ</h3>
+            <p id="msgModalBody" class="text-xs sm:text-sm whitespace-pre-line leading-relaxed"></p>
+            <input id="msgModalInput" type="number" min="1" max="1440" class="hidden pixel-input w-full px-3 py-2 text-center text-base">
+            <div class="flex justify-center gap-3 mt-1">
+                <button id="msgModalCancel" class="hidden pixel-btn px-4 py-2 text-sm flex-1">キャンセル</button>
+                <button id="msgModalOk" class="pixel-btn pixel-btn-accent px-4 py-2 text-sm flex-1">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================
+           定数・状態管理
+           ========================================= */
+        const STORAGE_KEY = 'pixel_study_timer_v1';
+        const POMODORO_SECONDS = 25 * 60;
+        const DAY_NAMES = ['月', '火', '水', '木', '金', '土', '日'];
+        const RANKS = [
+            { lv: 1, min: 0, title: '見習い' },
+            { lv: 2, min: 30, title: '初学者' },
+            { lv: 3, min: 90, title: '初級学習者' },
+            { lv: 4, min: 180, title: '集中者' },
+            { lv: 5, min: 300, title: '継続者' },
+            { lv: 6, min: 480, title: '熟練者' },
+            { lv: 7, min: 720, title: '探究者' },
+            { lv: 8, min: 1000, title: '達人' },
+            { lv: 9, min: 1500, title: '賢者' },
+            { lv: 10, min: 2200, title: '大賢者' },
+            { lv: 11, min: 3200, title: '覇者' },
+            { lv: 12, min: 5000, title: '伝説の学習者' }
+        ];
+
+        let appData = null;
+        let timerInterval = null;
+        let elapsedSeconds = 0;
+        let isRunning = false;
+        let timerMode = 'stopwatch'; // 'stopwatch' | 'pomodoro'
+        let audioCtx = null;
+
+        function getLocalDateKey(date = new Date()) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getRankInfo(totalMinutes) {
+            const totalMin = Math.floor(totalMinutes || 0);
+            let currentRank = RANKS[0];
+            let nextRank = RANKS[1];
+            for (let i = 0; i < RANKS.length; i++) {
+                if (totalMin >= RANKS[i].min) {
+                    currentRank = RANKS[i];
+                    nextRank = RANKS[i + 1] || null;
+                }
+            }
+            return { currentRank, nextRank, totalMin };
+        }
+
+        // 今週の月曜日の日付キーを取得 (月曜始まり)
+        function getMondayKey(date = new Date()) {
+            const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+            const day = d.getDay(); // 0=日, 1=月, ...
+            const diff = day === 0 ? -6 : 1 - day;
+            d.setDate(d.getDate() + diff);
+            return getLocalDateKey(d);
+        }
+
+        // 0=月, 1=火, ... 6=日
+        function getWeekdayIndex(date = new Date()) {
+            const day = date.getDay();
+            return day === 0 ? 6 : day - 1;
+        }
+
+        function formatHMS(totalSec) {
+            const sec = Math.max(0, Math.floor(totalSec));
+            const h = Math.floor(sec / 3600);
+            const m = Math.floor((sec % 3600) / 60);
+            const s = sec % 60;
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function formatHM(totalSec) {
+            const sec = Math.max(0, Math.floor(totalSec));
+            const h = Math.floor(sec / 3600);
+            const m = Math.floor((sec % 3600) / 60);
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+
+        /* =========================================
+           データ読み書き & 週次リセット
+           ========================================= */
+        function createDefaultData() {
+            return {
+                weekStart: getMondayKey(),
+                theme: 'matte',
+                soundOn: true,
+                dailyGoalMinutes: 60,
+                totalExpMinutes: 0,
+                days: {}, // { 'YYYY-MM-DD': { totalSec: 0, maxStreakSec: 0 } }
+                logs: []  // [{ time, subject, durationSec, isNewRecord }]
+            };
+        }
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const currentMonday = getMondayKey();
+                if (!raw) {
+                    return createDefaultData();
+                }
+                const parsed = JSON.parse(raw);
+                if (parsed.weekStart !== currentMonday) {
+                    // 週間記録をリセット（テーマ、音設定、目標、累計EXPは引き継ぐ）
+                    const resetData = createDefaultData();
+                    resetData.theme = parsed.theme || 'matte';
+                    resetData.soundOn = parsed.soundOn !== undefined ? parsed.soundOn : true;
+                    resetData.dailyGoalMinutes = parsed.dailyGoalMinutes || 60;
+                    resetData.totalExpMinutes = parsed.totalExpMinutes || 0;
+                    resetData.weekStart = currentMonday;
+                    setTimeout(() => {
+                        showModal('新しい週になりました', '月曜日になったため、今週の記録と最大連続記録をリセットしました。\n今週もがんばりましょう。');
+                    }, 500);
+                    return resetData;
+                }
+                return parsed;
+            } catch (e) {
+                console.error('Failed to load data:', e);
+                return createDefaultData();
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                console.error('Failed to save data:', e);
+            }
+        }
+
+        function getTodayRecord() {
+            const key = getLocalDateKey();
+            if (!appData.days[key]) {
+                appData.days[key] = { totalSec: 0, maxStreakSec: 0 };
+            }
+            return appData.days[key];
+        }
+
+        /* =========================================
+           効果音 (Web Audio API: ファミコン風)
+           ========================================= */
+        function playSound(type) {
+            if (!appData || !appData.soundOn) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const now = audioCtx.currentTime;
+                const playTone = (freq, duration, delay = 0, wave = 'square') => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = wave;
+                    osc.frequency.setValueAtTime(freq, now + delay);
+                    gain.gain.setValueAtTime(0.05, now + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + delay + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + delay);
+                    osc.stop(now + delay + duration);
+                };
+
+                if (type === 'click') playTone(520, 0.05);
+                if (type === 'start') { playTone(440, 0.08, 0); playTone(660, 0.12, 0.08); }
+                if (type === 'pause') { playTone(440, 0.08, 0); playTone(330, 0.12, 0.08); }
+                if (type === 'finish') {
+                    playTone(523, 0.09, 0);
+                    playTone(659, 0.09, 0.09);
+                    playTone(784, 0.18, 0.18);
+                }
+                if (type === 'record') {
+                    playTone(523, 0.08, 0);
+                    playTone(659, 0.08, 0.08);
+                    playTone(784, 0.08, 0.16);
+                    playTone(1046, 0.25, 0.24);
+                }
+                if (type === 'levelup') {
+                    playTone(523, 0.08, 0);
+                    playTone(659, 0.08, 0.08);
+                    playTone(784, 0.08, 0.16);
+                    playTone(659, 0.08, 0.24);
+                    playTone(1046, 0.35, 0.32);
+                }
+            } catch (e) {
+                // 音声エラーは無視
+            }
+        }
+
+        /* =========================================
+           モーダル表示 (alert / confirm / prompt 代替)
+           ========================================= */
+        const msgModal = document.getElementById('msgModal');
+        const msgModalTitle = document.getElementById('msgModalTitle');
+        const msgModalBody = document.getElementById('msgModalBody');
+        const msgModalInput = document.getElementById('msgModalInput');
+        const msgModalCancel = document.getElementById('msgModalCancel');
+        const msgModalOk = document.getElementById('msgModalOk');
+
+        function showModal(title, body, options = {}) {
+            msgModalTitle.textContent = title;
+            msgModalBody.textContent = body;
+            msgModal.classList.remove('hidden');
+
+            if (options.showInput) {
+                msgModalInput.classList.remove('hidden');
+                msgModalInput.value = options.defaultValue || '';
+            } else {
+                msgModalInput.classList.add('hidden');
+            }
+
+            if (options.showCancel) {
+                msgModalCancel.classList.remove('hidden');
+            } else {
+                msgModalCancel.classList.add('hidden');
+            }
+
+            const cleanup = () => {
+                msgModal.classList.add('hidden');
+                msgModalOk.onclick = null;
+                msgModalCancel.onclick = null;
+            };
+
+            msgModalOk.onclick = () => {
+                playSound('click');
+                const val = msgModalInput.value;
+                cleanup();
+                if (options.onOk) options.onOk(val);
+            };
+            msgModalCancel.onclick = () => {
+                playSound('click');
+                cleanup();
+                if (options.onCancel) options.onCancel();
+            };
+        }
+
+        /* =========================================
+           UI更新
+           ========================================= */
+        function applyTheme(themeName) {
+            document.documentElement.setAttribute('data-theme', themeName);
+            appData.theme = themeName;
+            saveData();
+        }
+
+        function updateUI() {
+            // サウンドボタン
+            document.getElementById('soundToggleBtn').textContent = appData.soundOn ? '音: ON' : '音: OFF';
+
+            // 今日の記録
+            const today = getTodayRecord();
+            document.getElementById('todayMaxDisplay').textContent = formatHMS(today.maxStreakSec);
+            document.getElementById('todayTotalDisplay').textContent = formatHMS(today.totalSec);
+
+            // 目標までの残り
+            const goalSec = appData.dailyGoalMinutes * 60;
+            const remainMin = Math.ceil(Math.max(0, goalSec - today.totalSec) / 60);
+            document.getElementById('todayGoalText').textContent = remainMin > 0
+                ? `目標まであと ${remainMin}分`
+                : `目標達成 (+${Math.floor((today.totalSec - goalSec) / 60)}分)`;
+
+            // 今週の合計 & 最大連続
+            let weekTotalSec = 0;
+            let weekBestStreak = 0;
+            Object.values(appData.days).forEach(d => {
+                weekTotalSec += d.totalSec || 0;
+                if ((d.maxStreakSec || 0) > weekBestStreak) {
+                    weekBestStreak = d.maxStreakSec;
+                }
+            });
+            document.getElementById('weekTotalDisplay').textContent = formatHMS(weekTotalSec);
+            document.getElementById('weekBestDisplay').textContent = `週間最大連続: ${formatHM(weekBestStreak)}`;
+
+            // レベル・称号
+            const { currentRank, nextRank, totalMin } = getRankInfo(appData.totalExpMinutes);
+            document.getElementById('rankText').textContent = `LV.${currentRank.lv} ${currentRank.title}`;
+            if (nextRank) {
+                const remain = nextRank.min - totalMin;
+                document.getElementById('expText').textContent = `累計 ${totalMin}分 (次まで${remain}分)`;
+            } else {
+                document.getElementById('expText').textContent = `累計 ${totalMin}分 (MAX)`;
+            }
+            let progress = 100;
+            if (nextRank) {
+                progress = ((totalMin - currentRank.min) / (nextRank.min - currentRank.min)) * 100;
+            }
+            document.getElementById('expBarFill').style.width = `${Math.min(100, Math.max(0, progress))}%`;
+
+            // レベルに応じてアバターSVGに装飾を追加
+            const avatar = document.getElementById('avatarSvg');
+            let extraParts = '';
+            if (currentRank.lv >= 4) {
+                // 肩アーマー/マント
+                extraParts += '<rect x="2" y="10" width="2" height="3" fill="currentColor" style="color: var(--text-sub);" />';
+                extraParts += '<rect x="12" y="10" width="2" height="3" fill="currentColor" style="color: var(--text-sub);" />';
+            }
+            if (currentRank.lv >= 7) {
+                // 小さな冠
+                extraParts += '<rect x="5" y="0" width="2" height="2" fill="currentColor" style="color: var(--accent);" />';
+                extraParts += '<rect x="9" y="0" width="2" height="2" fill="currentColor" style="color: var(--accent);" />';
+            }
+            if (currentRank.lv >= 10) {
+                // 王冠中央
+                extraParts += '<rect x="7" y="0" width="2" height="2" fill="currentColor" style="color: var(--text-main);" />';
+            }
+            avatar.innerHTML = `
+                <rect x="4" y="2" width="8" height="2" fill="currentColor" style="color: var(--accent);" />
+                <rect x="3" y="4" width="10" height="6" fill="currentColor" style="color: var(--text-main);" />
+                <rect x="5" y="6" width="2" height="2" fill="currentColor" style="color: var(--bg-color);" />
+                <rect x="9" y="6" width="2" height="2" fill="currentColor" style="color: var(--bg-color);" />
+                <rect x="4" y="10" width="8" height="4" fill="currentColor" style="color: var(--accent);" />
+                <rect x="5" y="14" width="2" height="2" fill="currentColor" style="color: var(--text-sub);" />
+                <rect x="9" y="14" width="2" height="2" fill="currentColor" style="color: var(--text-sub);" />
+                ${extraParts}
+            `;
+
+            // 週間グラフ描画
+            renderWeeklyChart();
+            // ログ描画
+            renderLogs();
+            // タイマー表示更新
+            updateTimerDisplay();
+        }
+
+        function renderWeeklyChart() {
+            const chartEl = document.getElementById('weeklyChart');
+            chartEl.innerHTML = '';
+
+            const monday = new Date(appData.weekStart + 'T00:00:00');
+            const todayIdx = getWeekdayIndex();
+            const dayTotals = [];
+            let maxSec = Math.max(appData.dailyGoalMinutes * 60, 3600);
+
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(monday);
+                d.setDate(monday.getDate() + i);
+                const key = getLocalDateKey(d);
+                const sec = appData.days[key]?.totalSec || 0;
+                dayTotals.push(sec);
+                if (sec > maxSec) maxSec = sec;
+            }
+
+            for (let i = 0; i < 7; i++) {
+                const sec = dayTotals[i];
+                const heightPct = sec > 0 ? Math.max(6, (sec / maxSec) * 100) : 0;
+                const mins = Math.floor(sec / 60);
+                const isToday = i === todayIdx;
+
+                const col = document.createElement('div');
+                col.className = 'flex flex-col items-center justify-end h-full gap-1';
+
+                const valLabel = document.createElement('span');
+                valLabel.className = 'text-[10px]';
+                valLabel.style.color = 'var(--text-sub)';
+                valLabel.textContent = mins > 0 ? `${mins}m` : '';
+
+                const bar = document.createElement('div');
+                bar.className = 'w-full max-w-[32px] border-2 transition-all duration-300';
+                bar.style.height = `${heightPct}%`;
+                bar.style.minHeight = sec > 0 ? '4px' : '2px';
+                bar.style.backgroundColor = isToday ? 'var(--accent)' : 'var(--panel-border)';
+                bar.style.borderColor = isToday ? 'var(--text-main)' : 'var(--panel-border)';
+
+                const dayLabel = document.createElement('span');
+                dayLabel.className = 'text-xs font-bold mt-1';
+                dayLabel.style.color = isToday ? 'var(--accent)' : 'var(--text-sub)';
+                dayLabel.textContent = DAY_NAMES[i];
+
+                col.appendChild(valLabel);
+                col.appendChild(bar);
+                col.appendChild(dayLabel);
+                chartEl.appendChild(col);
+            }
+        }
+
+        function renderLogs() {
+            const logList = document.getElementById('logList');
+            logList.innerHTML = '';
+
+            if (!appData.logs || appData.logs.length === 0) {
+                const empty = document.createElement('li');
+                empty.className = 'text-center py-4';
+                empty.style.color = 'var(--text-sub)';
+                empty.textContent = '今週の記録はまだありません。';
+                logList.appendChild(empty);
+                return;
+            }
+
+            appData.logs.slice(0, 30).forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'flex justify-between items-center p-2 border-2';
+                li.style.backgroundColor = 'var(--bar-bg)';
+                li.style.borderColor = 'var(--panel-border)';
+
+                const left = document.createElement('div');
+                left.className = 'flex items-center gap-2 min-w-0';
+
+                const timeSpan = document.createElement('span');
+                timeSpan.className = 'text-[11px] shrink-0';
+                timeSpan.style.color = 'var(--text-sub)';
+                timeSpan.textContent = item.time;
+
+                const subSpan = document.createElement('span');
+                subSpan.className = 'truncate';
+                subSpan.textContent = `[${item.subject}]`;
+
+                left.appendChild(timeSpan);
+                left.appendChild(subSpan);
+
+                if (item.isNewRecord) {
+                    const badge = document.createElement('span');
+                    badge.className = 'text-[10px] px-1 border shrink-0';
+                    badge.style.borderColor = 'var(--accent)';
+                    badge.style.color = 'var(--accent)';
+                    badge.textContent = 'MAX';
+                    left.appendChild(badge);
+                }
+
+                const right = document.createElement('span');
+                right.className = 'font-pixel-en text-[11px] shrink-0';
+                right.style.color = 'var(--accent)';
+                right.textContent = formatHMS(item.durationSec);
+
+                li.appendChild(left);
+                li.appendChild(right);
+                logList.appendChild(li);
+            });
+        }
+
+        function updateTimerDisplay() {
+            const displayEl = document.getElementById('timerDisplay');
+            const bannerEl = document.getElementById('newRecordBanner');
+
+            if (timerMode === 'pomodoro') {
+                const remaining = Math.max(0, POMODORO_SECONDS - elapsedSeconds);
+                displayEl.textContent = formatHMS(remaining);
+            } else {
+                displayEl.textContent = formatHMS(elapsedSeconds);
+            }
+
+            const today = getTodayRecord();
+            if (isRunning && elapsedSeconds > 0 && elapsedSeconds > today.maxStreakSec) {
+                bannerEl.classList.remove('hidden');
+            } else {
+                bannerEl.classList.add('hidden');
+            }
+        }
+
+        /* =========================================
+           タイマー制御
+           ========================================= */
+        const startPauseBtn = document.getElementById('startPauseBtn');
+        const finishBtn = document.getElementById('finishBtn');
+        const timerStatus = document.getElementById('timerStatus');
+        const avatarSvg = document.getElementById('avatarSvg');
+
+        function startTimer() {
+            if (isRunning) return;
+            isRunning = true;
+            playSound('start');
+            startPauseBtn.textContent = '一時停止';
+            finishBtn.disabled = false;
+            timerStatus.textContent = timerMode === 'pomodoro' ? 'ポモドーロ集中中...' : '連続勉強中...';
+            avatarSvg.classList.add('animate-float');
+
+            timerInterval = setInterval(() => {
+                elapsedSeconds++;
+                updateTimerDisplay();
+
+                if (timerMode === 'pomodoro' && elapsedSeconds >= POMODORO_SECONDS) {
+                    finishSession(true);
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            if (!isRunning) return;
+            isRunning = false;
+            clearInterval(timerInterval);
+            playSound('pause');
+            startPauseBtn.textContent = '再開';
+            timerStatus.textContent = '一時停止中（再開するか記録して終了）';
+            avatarSvg.classList.remove('animate-float');
+        }
+
+        function finishSession(isPomodoroComplete = false) {
+            if (isRunning) {
+                isRunning = false;
+                clearInterval(timerInterval);
+            }
+            avatarSvg.classList.remove('animate-float');
+
+            if (elapsedSeconds < 1) {
+                startPauseBtn.textContent = 'スタート';
+                finishBtn.disabled = true;
+                return;
+            }
+
+            const duration = elapsedSeconds;
+            const today = getTodayRecord();
+            const isNewRecord = duration > today.maxStreakSec;
+            const beforeRank = getRankInfo(appData.totalExpMinutes).currentRank;
+
+            today.totalSec += duration;
+            if (isNewRecord) {
+                today.maxStreakSec = duration;
+            }
+            appData.totalExpMinutes += duration / 60;
+            const afterRank = getRankInfo(appData.totalExpMinutes).currentRank;
+            const isLevelUp = afterRank.lv > beforeRank.lv;
+
+            const now = new Date();
+            const timeLabel = `${DAY_NAMES[getWeekdayIndex(now)]} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const subject = document.getElementById('subjectSelect').value;
+
+            appData.logs.unshift({
+                time: timeLabel,
+                subject: subject,
+                durationSec: duration,
+                isNewRecord: isNewRecord
+            });
+
+            saveData();
+
+            if (isLevelUp) {
+                playSound('levelup');
+                showModal(
+                    'LEVEL UP',
+                    `勉強時間: ${formatHMS(duration)}\nLV.${afterRank.lv}「${afterRank.title}」に昇格しました。` + (isNewRecord ? '\n今日の最大連続記録も更新しました。' : '')
+                );
+            } else if (isNewRecord) {
+                playSound('record');
+                document.getElementById('cardMaxStreak').classList.add('animate-pop');
+                setTimeout(() => document.getElementById('cardMaxStreak').classList.remove('animate-pop'), 500);
+                showModal(
+                    isPomodoroComplete ? '25分達成・新記録' : '最大連続記録 更新',
+                    `勉強時間: ${formatHMS(duration)}\n今日の連続勉強記録を更新しました。`
+                );
+            } else {
+                playSound('finish');
+                showModal(
+                    isPomodoroComplete ? '25分達成' : 'お疲れさまでした',
+                    `勉強時間: ${formatHMS(duration)}\n記録を保存しました。少し休憩しましょう。`
+                );
+            }
+
+            elapsedSeconds = 0;
+            startPauseBtn.textContent = 'スタート';
+            finishBtn.disabled = true;
+            timerStatus.textContent = '待機中 - スタートを押して開始';
+            updateUI();
+        }
+
+        /* =========================================
+           イベントリスナー登録
+           ========================================= */
+        window.addEventListener('DOMContentLoaded', () => {
+            appData = loadData();
+            applyTheme(appData.theme || 'matte');
+            updateUI();
+
+            // スタート / 一時停止
+            startPauseBtn.addEventListener('click', () => {
+                if (isRunning) pauseTimer();
+                else startTimer();
+            });
+
+            // 記録して終了
+            finishBtn.addEventListener('click', () => finishSession(false));
+
+            // モード切替
+            const modeStopwatchBtn = document.getElementById('modeStopwatch');
+            const modePomodoroBtn = document.getElementById('modePomodoro');
+
+            modeStopwatchBtn.addEventListener('click', () => {
+                if (isRunning) return;
+                playSound('click');
+                timerMode = 'stopwatch';
+                elapsedSeconds = 0;
+                modeStopwatchBtn.classList.add('pixel-btn-accent');
+                modePomodoroBtn.classList.remove('pixel-btn-accent');
+                updateTimerDisplay();
+            });
+
+            modePomodoroBtn.addEventListener('click', () => {
+                if (isRunning) return;
+                playSound('click');
+                timerMode = 'pomodoro';
+                elapsedSeconds = 0;
+                modePomodoroBtn.classList.add('pixel-btn-accent');
+                modeStopwatchBtn.classList.remove('pixel-btn-accent');
+                updateTimerDisplay();
+            });
+
+            // サウンド切替
+            document.getElementById('soundToggleBtn').addEventListener('click', () => {
+                appData.soundOn = !appData.soundOn;
+                saveData();
+                updateUI();
+                if (appData.soundOn) playSound('click');
+            });
+
+            // テーマモーダル
+            const themeModal = document.getElementById('themeModal');
+            document.getElementById('themeBtn').addEventListener('click', () => {
+                playSound('click');
+                themeModal.classList.remove('hidden');
+            });
+            document.getElementById('closeThemeModal').addEventListener('click', () => {
+                playSound('click');
+                themeModal.classList.add('hidden');
+            });
+            document.querySelectorAll('.theme-option').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    playSound('click');
+                    applyTheme(btn.dataset.setTheme);
+                });
+            });
+
+            // 目標設定
+            document.getElementById('goalEditBtn').addEventListener('click', () => {
+                playSound('click');
+                showModal(
+                    '1日の目標時間設定',
+                    '1日に勉強したい目標時間（分）を入力してください：',
+                    {
+                        showInput: true,
+                        showCancel: true,
+                        defaultValue: appData.dailyGoalMinutes,
+                        onOk: (val) => {
+                            const num = parseInt(val, 10);
+                            if (!isNaN(num) && num >= 1 && num <= 1440) {
+                                appData.dailyGoalMinutes = num;
+                                saveData();
+                                updateUI();
+                            }
+                        }
+                    }
+                );
+            });
+
+            // データ初期化
+            document.getElementById('resetDataBtn').addEventListener('click', () => {
+                playSound('click');
+                showModal(
+                    'データの初期化',
+                    '今週の記録と累計レベルをすべて削除してよろしいですか？',
+                    {
+                        showCancel: true,
+                        onOk: () => {
+                            localStorage.removeItem(STORAGE_KEY);
+                            appData = createDefaultData();
+                            saveData();
+                            elapsedSeconds = 0;
+                            if (isRunning) pauseTimer();
+                            updateUI();
+                        }
+                    }
+                );
+            });
+
+            // 全画面モード切替
+            const fullscreenBtn = document.getElementById('fullscreenBtn');
+            function toggleFocusMode() {
+                playSound('click');
+                const entering = !document.body.classList.contains('focus-mode');
+                document.body.classList.toggle('focus-mode', entering);
+                fullscreenBtn.textContent = entering ? '戻す' : '全画面';
+                if (entering && document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                } else if (!entering && document.fullscreenElement && document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            }
+            fullscreenBtn.addEventListener('click', toggleFocusMode);
+
+            document.addEventListener('fullscreenchange', () => {
+                if (!document.fullscreenElement && document.body.classList.contains('focus-mode')) {
+                    document.body.classList.remove('focus-mode');
+                    fullscreenBtn.textContent = '全画面';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
