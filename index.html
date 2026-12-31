@@ -320,6 +320,12 @@
                 <div id="newRecordBanner" class="hidden text-xs sm:text-sm mt-2 animate-blink font-bold" style="color: var(--accent);">
                     NEW RECORD 更新中
                 </div>
+                <!-- 休憩タイマー表示エリア -->
+                <div class="mt-3 pt-2 border-t-2 flex flex-wrap justify-center items-center gap-2 text-xs sm:text-sm" style="border-color: var(--panel-border);">
+                    <span id="breakPeriodLabel" style="color: var(--text-sub);">休憩タイマー (午前)</span>
+                    <span id="breakTimerDisplay" class="font-pixel-en text-sm sm:text-base" style="color: var(--text-main);">00:00:00</span>
+                    <span id="breakStatusTag" class="text-[11px] px-1.5 py-0.5 border rounded" style="border-color: var(--panel-border); color: var(--text-sub);">待機</span>
+                </div>
             </div>
 
             <!-- コントロールボタン -->
@@ -327,7 +333,7 @@
                 <button id="startPauseBtn" class="pixel-btn pixel-btn-accent px-6 sm:px-8 py-3 text-base sm:text-lg font-bold flex-1 min-w-[140px] max-w-[220px]">
                     スタート
                 </button>
-                <button id="finishBtn" class="pixel-btn px-5 sm:px-6 py-3 text-base sm:text-lg font-bold flex-1 min-w-[120px] max-w-[180px]" disabled>
+                <button id="finishBtn" class="pixel-btn px-5 sm:px-6 py-3 text-base sm:text-lg font-bold flex-1 min-w-[140px] max-w-[220px]" disabled>
                     記録して終了
                 </button>
             </div>
@@ -358,8 +364,8 @@
         </section>
 
         <!-- 今週のグラフ (月〜日) -->
-        <section id="chartSection" class="pixel-box p-4 sm:p-5">
-            <div class="flex justify-between items-center mb-4">
+        <section id="chartSection" class="pixel-box p-4 sm:p-5 flex flex-col gap-4">
+            <div class="flex justify-between items-center">
                 <h2 class="text-sm sm:text-base font-bold">今週の勉強グラフ</h2>
                 <span id="weekRangeText" class="text-xs" style="color: var(--text-sub);">毎週月曜にリセット</span>
             </div>
@@ -368,11 +374,51 @@
             </div>
         </section>
 
+        <!-- 今日の午前・午後 勉強 & 休憩バランス図 -->
+        <section id="balanceSection" class="pixel-box p-4 sm:p-5 flex flex-col gap-3">
+            <div class="flex justify-between items-center">
+                <h2 class="text-sm sm:text-base font-bold">今日の午前・午後バランス</h2>
+                <span class="text-xs" style="color: var(--text-sub);">目標: 午前3h / 午後6h</span>
+            </div>
+            <!-- 午前バー -->
+            <div class="flex flex-col gap-1">
+                <div class="flex justify-between text-xs">
+                    <span class="font-bold">午前 (〜12:00)</span>
+                    <span id="amBalanceText" style="color: var(--text-sub);">勉強 0分 / 休憩残 00:00:00</span>
+                </div>
+                <div class="w-full h-5 border-2 rounded p-0.5 flex overflow-hidden" style="background: var(--bar-bg); border-color: var(--panel-border);">
+                    <div id="amStudyBar" class="h-full transition-all duration-300" style="width: 0%; background-color: var(--accent);" title="勉強"></div>
+                    <div id="amBreakBar" class="h-full transition-all duration-300" style="width: 0%; background-color: var(--panel-border);" title="休憩"></div>
+                    <div id="amOverBar" class="h-full transition-all duration-300" style="width: 0%; background-color: #f87171;" title="超過"></div>
+                </div>
+            </div>
+            <!-- 午後バー -->
+            <div class="flex flex-col gap-1 mt-1">
+                <div class="flex justify-between text-xs">
+                    <span class="font-bold">午後 (12:00〜24:00)</span>
+                    <span id="pmBalanceText" style="color: var(--text-sub);">勉強 0分 / 休憩残 00:00:00</span>
+                </div>
+                <div class="w-full h-5 border-2 rounded p-0.5 flex overflow-hidden" style="background: var(--bar-bg); border-color: var(--panel-border);">
+                    <div id="pmStudyBar" class="h-full transition-all duration-300" style="width: 0%; background-color: var(--accent);" title="勉強"></div>
+                    <div id="pmBreakBar" class="h-full transition-all duration-300" style="width: 0%; background-color: var(--panel-border);" title="休憩"></div>
+                    <div id="pmOverBar" class="h-full transition-all duration-300" style="width: 0%; background-color: #f87171;" title="超過"></div>
+                </div>
+            </div>
+            <!-- 凡例 -->
+            <div class="flex flex-wrap gap-3 text-[11px] mt-1" style="color: var(--text-sub);">
+                <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background: var(--accent);"></span>勉強</span>
+                <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background: var(--panel-border);"></span>休憩消費</span>
+                <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background: #f87171;"></span>超過</span>
+            </div>
+        </section>
+
         <!-- 最近の勉強ログ & データ管理 -->
         <section id="logSection" class="pixel-box p-4 sm:p-5 flex flex-col gap-3">
-            <div class="flex justify-between items-center">
+            <div class="flex flex-wrap justify-between items-center gap-2">
                 <h2 class="text-sm sm:text-base font-bold">今週の記録ログ</h2>
-                <div class="flex gap-2">
+                <div class="flex flex-wrap gap-2">
+                    <button id="manualRecordBtn" class="pixel-btn pixel-btn-accent px-2 py-1 text-xs">手動記録</button>
+                    <button id="carryOverToggleBtn" class="pixel-btn px-2 py-1 text-xs">引継: ON</button>
                     <button id="goalEditBtn" class="pixel-btn px-2 py-1 text-xs">目標設定</button>
                     <button id="resetDataBtn" class="pixel-btn pixel-btn-danger px-2 py-1 text-xs">初期化</button>
                 </div>
@@ -413,6 +459,39 @@
         </div>
     </div>
 
+    <!-- 手動記録モーダル -->
+    <div id="manualModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <div class="pixel-box p-5 w-full max-w-sm flex flex-col gap-4">
+            <h3 class="text-base font-bold text-center" style="color: var(--accent);">今日の勉強を手動記録</h3>
+            <p class="text-xs text-center" style="color: var(--text-sub);">開始・終了時刻を入力すると、午前・午後の休憩時間や超過時間も自動で再計算されます。</p>
+            <div class="flex flex-col gap-2 text-xs sm:text-sm">
+                <label class="flex justify-between items-center gap-2">
+                    <span>開始時刻</span>
+                    <input id="manualStartInput" type="time" class="pixel-input px-2 py-1.5 flex-1 max-w-[160px]" required>
+                </label>
+                <label class="flex justify-between items-center gap-2">
+                    <span>終了時刻</span>
+                    <input id="manualEndInput" type="time" class="pixel-input px-2 py-1.5 flex-1 max-w-[160px]" required>
+                </label>
+                <label class="flex justify-between items-center gap-2">
+                    <span>科目</span>
+                    <select id="manualSubjectInput" class="pixel-input px-2 py-1.5 flex-1 max-w-[160px]">
+                        <option value="一般">一般</option>
+                        <option value="英語">英語</option>
+                        <option value="数学・理系">数学・理系</option>
+                        <option value="プログラミング">プログラミング</option>
+                        <option value="資格・試験">資格・試験</option>
+                        <option value="読書">読書</option>
+                    </select>
+                </label>
+            </div>
+            <div class="flex gap-3 mt-1">
+                <button id="manualCancelBtn" class="pixel-btn px-4 py-2 text-sm flex-1">キャンセル</button>
+                <button id="manualSaveBtn" class="pixel-btn pixel-btn-accent px-4 py-2 text-sm flex-1">記録・再計算</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         /* =========================================
            定数・状態管理
@@ -437,6 +516,7 @@
 
         let appData = null;
         let timerInterval = null;
+        let breakInterval = null;
         let elapsedSeconds = 0;
         let timerStartTime = null; // 開始時刻のタイムスタンプ(ms)
         let accumulatedSeconds = 0; // 一時停止前までの経過秒数
@@ -444,6 +524,67 @@
         let timerMode = 'stopwatch'; // 'stopwatch' | 'pomodoro'
         let audioCtx = null;
         const ACTIVE_TIMER_KEY = 'pixel_study_active_timer';
+        const AM_STUDY_TARGET_SEC = 3 * 3600;
+        const PM_STUDY_TARGET_SEC = 6 * 3600;
+        const PM_BREAK_MAX_SEC = 6 * 3600;
+
+        /* =========================================
+           効果音 (Web Audio API)
+           ========================================= */
+        function playSound(type) {
+            if (!appData || !appData.soundOn) return;
+            try {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioContext) return;
+                    audioCtx = new AudioContext();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const now = audioCtx.currentTime;
+                const playTone = (freq, startOffset, duration, wave = 'square', vol = 0.05) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = wave;
+                    osc.frequency.setValueAtTime(freq, now + startOffset);
+                    gain.gain.setValueAtTime(vol, now + startOffset);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + startOffset);
+                    osc.stop(now + startOffset + duration);
+                };
+
+                switch (type) {
+                    case 'click':
+                        playTone(520, 0, 0.05, 'square', 0.03);
+                        break;
+                    case 'start':
+                        playTone(440, 0, 0.08, 'square', 0.04);
+                        playTone(660, 0.08, 0.12, 'square', 0.04);
+                        break;
+                    case 'pause':
+                        playTone(520, 0, 0.08, 'square', 0.04);
+                        playTone(360, 0.08, 0.12, 'square', 0.04);
+                        break;
+                    case 'finish':
+                        playTone(523, 0, 0.1, 'square', 0.04);
+                        playTone(659, 0.1, 0.1, 'square', 0.04);
+                        playTone(784, 0.2, 0.2, 'square', 0.04);
+                        break;
+                    case 'record':
+                    case 'levelup':
+                        playTone(523, 0, 0.1, 'square', 0.05);
+                        playTone(659, 0.1, 0.1, 'square', 0.05);
+                        playTone(784, 0.2, 0.1, 'square', 0.05);
+                        playTone(1046, 0.3, 0.3, 'square', 0.05);
+                        break;
+                }
+            } catch (e) {
+                console.warn('Audio error:', e);
+            }
+        }
 
         function getLocalDateKey(date = new Date()) {
             const y = date.getFullYear();
@@ -503,9 +644,10 @@
                 weekStart: getMondayKey(),
                 theme: 'matte',
                 soundOn: true,
+                carryOverBreak: true, // 午前のあまり/超過を午後に引き継ぐ
                 dailyGoalMinutes: 60,
                 totalExpMinutes: 0,
-                days: {}, // { 'YYYY-MM-DD': { totalSec: 0, maxStreakSec: 0 } }
+                days: {}, // { 'YYYY-MM-DD': { totalSec: 0, maxStreakSec: 0, breakState: {...} } }
                 logs: []  // [{ time, subject, durationSec, isNewRecord }]
             };
         }
@@ -523,6 +665,7 @@
                     const resetData = createDefaultData();
                     resetData.theme = parsed.theme || 'matte';
                     resetData.soundOn = parsed.soundOn !== undefined ? parsed.soundOn : true;
+                    resetData.carryOverBreak = parsed.carryOverBreak !== undefined ? parsed.carryOverBreak : true;
                     resetData.dailyGoalMinutes = parsed.dailyGoalMinutes || 60;
                     resetData.totalExpMinutes = parsed.totalExpMinutes || 0;
                     resetData.weekStart = currentMonday;
@@ -549,60 +692,200 @@
         function getTodayRecord() {
             const key = getLocalDateKey();
             if (!appData.days[key]) {
-                appData.days[key] = { totalSec: 0, maxStreakSec: 0 };
+                appData.days[key] = { totalSec: 0, maxStreakSec: 0, sessions: [] };
+            }
+            if (!Array.isArray(appData.days[key].sessions)) {
+                appData.days[key].sessions = [];
+            }
+            if (!appData.days[key].breakState) {
+                appData.days[key].breakState = {
+                    amFirstStartTs: null,
+                    pmFirstStartTs: null,
+                    amBreakUsedSec: 0,
+                    pmBreakUsedSec: 0,
+                    lastBreakTickTs: null,
+                    lastPeriod: null // 'am' | 'pm'
+                };
             }
             return appData.days[key];
         }
 
-        /* =========================================
-           効果音 (Web Audio API: ファミコン風)
-           ========================================= */
-        function playSound(type) {
-            if (!appData || !appData.soundOn) return;
-            try {
-                if (!audioCtx) {
-                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                }
-                if (audioCtx.state === 'suspended') {
-                    audioCtx.resume();
-                }
-                const now = audioCtx.currentTime;
-                const playTone = (freq, duration, delay = 0, wave = 'square') => {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = wave;
-                    osc.frequency.setValueAtTime(freq, now + delay);
-                    gain.gain.setValueAtTime(0.05, now + delay);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + delay + duration);
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start(now + delay);
-                    osc.stop(now + delay + duration);
-                };
+        // セッション一覧（手動・自動）から今日の午前・午後の勉強時間・休憩時間を再計算
+        function recalculateTodayBreakAndStats(nowTs = Date.now()) {
+            const today = getTodayRecord();
+            const sessions = today.sessions || [];
+            const bs = today.breakState;
 
-                if (type === 'click') playTone(520, 0.05);
-                if (type === 'start') { playTone(440, 0.08, 0); playTone(660, 0.12, 0.08); }
-                if (type === 'pause') { playTone(440, 0.08, 0); playTone(330, 0.12, 0.08); }
-                if (type === 'finish') {
-                    playTone(523, 0.09, 0);
-                    playTone(659, 0.09, 0.09);
-                    playTone(784, 0.18, 0.18);
+            if (sessions.length === 0) {
+                today.totalSec = 0;
+                today.maxStreakSec = 0;
+                today.amStudySec = 0;
+                today.pmStudySec = 0;
+                bs.amFirstStartTs = null;
+                bs.pmFirstStartTs = null;
+                bs.amBreakUsedSec = 0;
+                bs.pmBreakUsedSec = 0;
+                bs.lastBreakTickTs = nowTs;
+                return;
+            }
+
+            const now = new Date(nowTs);
+            const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            const noonTs = startOfDay + 12 * 3600 * 1000;
+            const midnightTs = startOfDay + 24 * 3600 * 1000;
+
+            let amFirstStart = null;
+            let pmFirstStart = null;
+            let amStudySec = 0;
+            let pmStudySec = 0;
+            let totalSec = 0;
+            let maxStreakSec = 0;
+
+            sessions.forEach(s => {
+                const sStart = s.startTs;
+                const sEnd = s.endTs;
+                const dur = Math.max(0, Math.floor((sEnd - sStart) / 1000));
+                totalSec += dur;
+                if (dur > maxStreakSec) maxStreakSec = dur;
+
+                // 午前部分
+                if (sStart < noonTs) {
+                    const amEnd = Math.min(sEnd, noonTs);
+                    amStudySec += Math.max(0, Math.floor((amEnd - sStart) / 1000));
+                    if (amFirstStart === null || sStart < amFirstStart) {
+                        amFirstStart = sStart;
+                    }
                 }
-                if (type === 'record') {
-                    playTone(523, 0.08, 0);
-                    playTone(659, 0.08, 0.08);
-                    playTone(784, 0.08, 0.16);
-                    playTone(1046, 0.25, 0.24);
+                // 午後部分
+                if (sEnd > noonTs) {
+                    const pmStart = Math.max(sStart, noonTs);
+                    const pmEnd = Math.min(sEnd, midnightTs);
+                    pmStudySec += Math.max(0, Math.floor((pmEnd - pmStart) / 1000));
+                    if (pmFirstStart === null || pmStart < pmFirstStart) {
+                        pmFirstStart = pmStart;
+                    }
                 }
-                if (type === 'levelup') {
-                    playTone(523, 0.08, 0);
-                    playTone(659, 0.08, 0.08);
-                    playTone(784, 0.08, 0.16);
-                    playTone(659, 0.08, 0.24);
-                    playTone(1046, 0.35, 0.32);
+            });
+
+            today.totalSec = totalSec;
+            today.maxStreakSec = maxStreakSec;
+            today.amStudySec = amStudySec;
+            today.pmStudySec = pmStudySec;
+
+            bs.amFirstStartTs = amFirstStart;
+            bs.pmFirstStartTs = pmFirstStart;
+
+            if (amFirstStart) {
+                const amElapsedEnd = Math.min(nowTs, noonTs);
+                const amElapsedSec = Math.max(0, Math.floor((amElapsedEnd - amFirstStart) / 1000));
+                bs.amBreakUsedSec = Math.max(0, amElapsedSec - amStudySec);
+            } else {
+                bs.amBreakUsedSec = 0;
+            }
+
+            if (pmFirstStart) {
+                const pmElapsedEnd = Math.min(nowTs, midnightTs);
+                const pmElapsedSec = Math.max(0, Math.floor((pmElapsedEnd - pmFirstStart) / 1000));
+                bs.pmBreakUsedSec = Math.max(0, pmElapsedSec - pmStudySec);
+            } else {
+                bs.pmBreakUsedSec = 0;
+            }
+
+            bs.lastBreakTickTs = nowTs;
+            bs.lastPeriod = nowTs < noonTs ? 'am' : 'pm';
+        }
+
+        // 記録ログと対応セッションを削除して統計・休憩・グラフを再計算
+        function deleteLogEntry(logIndex) {
+            const item = appData.logs[logIndex];
+            if (!item) return;
+
+            // 累計EXPを減算（0未満にはしない）
+            appData.totalExpMinutes = Math.max(0, (appData.totalExpMinutes || 0) - (item.durationSec / 60));
+
+            // 今日のセッション一覧から対応するものを削除（sessionId一致、または時間一致）
+            const today = getTodayRecord();
+            if (today.sessions && today.sessions.length > 0) {
+                let sIdx = -1;
+                if (item.sessionId) {
+                    sIdx = today.sessions.findIndex(s => s.id === item.sessionId);
                 }
-            } catch (e) {
-                // 音声エラーは無視
+                if (sIdx === -1) {
+                    sIdx = today.sessions.findIndex(s => s.durationSec === item.durationSec);
+                }
+                if (sIdx !== -1) {
+                    today.sessions.splice(sIdx, 1);
+                }
+            }
+
+            appData.logs.splice(logIndex, 1);
+            recalculateTodayBreakAndStats(Date.now());
+            saveData();
+            updateUI();
+            updateBreakTimer();
+            playSound('pause');
+        }
+
+        function updateBalanceChart() {
+            const today = getTodayRecord();
+            const now = new Date();
+            const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            const noonTs = startOfDay + 12 * 3600 * 1000;
+            const midnightTs = startOfDay + 24 * 3600 * 1000;
+            const bs = today.breakState;
+
+            let amStudySec = today.amStudySec || 0;
+            let pmStudySec = today.pmStudySec || 0;
+
+            // 計測中のセッションをリアルタイム加算
+            if (isRunning && timerStartTime) {
+                const nowTs = now.getTime();
+                if (nowTs < noonTs) {
+                    amStudySec += elapsedSeconds;
+                } else {
+                    pmStudySec += elapsedSeconds;
+                }
+            }
+
+            const amTotalBreakSec = bs.amFirstStartTs
+                ? Math.max(0, Math.floor((noonTs - bs.amFirstStartTs) / 1000) - AM_STUDY_TARGET_SEC)
+                : 0;
+            const amRemainSec = bs.amFirstStartTs ? (amTotalBreakSec - bs.amBreakUsedSec) : 0;
+            const amOverSec = Math.max(0, -amRemainSec);
+
+            const pmTotalBreakSec = bs.pmFirstStartTs
+                ? Math.min(PM_BREAK_MAX_SEC, Math.max(0, Math.floor((midnightTs - bs.pmFirstStartTs) / 1000) - PM_STUDY_TARGET_SEC))
+                : 0;
+            const carrySec = (appData.carryOverBreak && bs.amFirstStartTs) ? amRemainSec : 0;
+            const pmRemainSec = bs.pmFirstStartTs
+                ? (pmTotalBreakSec + carrySec - bs.pmBreakUsedSec)
+                : (appData.carryOverBreak ? carrySec : 0);
+            const pmOverSec = Math.max(0, -pmRemainSec);
+
+            // 午前バー描画 (基準: 勉強+休憩+超過の合計 or 3時間以上)
+            const amBase = Math.max(AM_STUDY_TARGET_SEC, amStudySec + bs.amBreakUsedSec);
+            document.getElementById('amStudyBar').style.width = `${Math.min(100, (amStudySec / amBase) * 100)}%`;
+            const amNormalBreak = Math.max(0, bs.amBreakUsedSec - amOverSec);
+            document.getElementById('amBreakBar').style.width = `${Math.min(100, (amNormalBreak / amBase) * 100)}%`;
+            document.getElementById('amOverBar').style.width = `${Math.min(100, (amOverSec / amBase) * 100)}%`;
+
+            const amTextEl = document.getElementById('amBalanceText');
+            if (amTextEl) {
+                amTextEl.textContent = `勉強 ${Math.floor(amStudySec / 60)}分 / 休憩残 ${formatSignedHMS(amRemainSec)}`;
+                amTextEl.style.color = amRemainSec < 0 ? '#f87171' : 'var(--text-sub)';
+            }
+
+            // 午後バー描画 (基準: 6時間以上)
+            const pmBase = Math.max(PM_STUDY_TARGET_SEC, pmStudySec + bs.pmBreakUsedSec);
+            document.getElementById('pmStudyBar').style.width = `${Math.min(100, (pmStudySec / pmBase) * 100)}%`;
+            const pmNormalBreak = Math.max(0, bs.pmBreakUsedSec - pmOverSec);
+            document.getElementById('pmBreakBar').style.width = `${Math.min(100, (pmNormalBreak / pmBase) * 100)}%`;
+            document.getElementById('pmOverBar').style.width = `${Math.min(100, (pmOverSec / pmBase) * 100)}%`;
+
+            const pmTextEl = document.getElementById('pmBalanceText');
+            if (pmTextEl) {
+                pmTextEl.textContent = `勉強 ${Math.floor(pmStudySec / 60)}分 / 休憩残 ${formatSignedHMS(pmRemainSec)}`;
+                pmTextEl.style.color = pmRemainSec < 0 ? '#f87171' : 'var(--text-sub)';
             }
         }
 
@@ -623,7 +906,7 @@
 
             if (options.showInput) {
                 msgModalInput.classList.remove('hidden');
-                msgModalInput.value = options.defaultValue || '';
+                msgModalInput.value = options.defaultValue !== undefined ? options.defaultValue : '';
             } else {
                 msgModalInput.classList.add('hidden');
             }
@@ -641,16 +924,20 @@
             };
 
             msgModalOk.onclick = () => {
-                playSound('click');
                 const val = msgModalInput.value;
                 cleanup();
                 if (options.onOk) options.onOk(val);
             };
+
             msgModalCancel.onclick = () => {
-                playSound('click');
                 cleanup();
                 if (options.onCancel) options.onCancel();
             };
+        }
+
+        function formatSignedHMS(totalSec) {
+            const sign = totalSec < 0 ? '-' : '';
+            return `${sign}${formatHMS(Math.abs(totalSec))}`;
         }
 
         /* =========================================
@@ -663,8 +950,12 @@
         }
 
         function updateUI() {
-            // サウンドボタン
+            // サウンドボタン & 引継ボタン
             document.getElementById('soundToggleBtn').textContent = appData.soundOn ? '音: ON' : '音: OFF';
+            const carryBtn = document.getElementById('carryOverToggleBtn');
+            if (carryBtn) {
+                carryBtn.textContent = appData.carryOverBreak ? '引継: ON' : '引継: OFF';
+            }
 
             // 今日の記録
             const today = getTodayRecord();
@@ -735,6 +1026,8 @@
 
             // 週間グラフ描画
             renderWeeklyChart();
+            // 午前・午後バランス図描画
+            updateBalanceChart();
             // ログ描画
             renderLogs();
             // タイマー表示更新
@@ -805,9 +1098,9 @@
                 return;
             }
 
-            appData.logs.slice(0, 30).forEach(item => {
+            appData.logs.slice(0, 30).forEach((item, idx) => {
                 const li = document.createElement('li');
-                li.className = 'flex justify-between items-center p-2 border-2';
+                li.className = 'flex justify-between items-center p-2 border-2 gap-2';
                 li.style.backgroundColor = 'var(--bar-bg)';
                 li.style.borderColor = 'var(--panel-border)';
 
@@ -835,13 +1128,30 @@
                     left.appendChild(badge);
                 }
 
+                const rightWrap = document.createElement('div');
+                rightWrap.className = 'flex items-center gap-2 shrink-0';
+
                 const right = document.createElement('span');
-                right.className = 'font-pixel-en text-[11px] shrink-0';
+                right.className = 'font-pixel-en text-[11px]';
                 right.style.color = 'var(--accent)';
                 right.textContent = formatHMS(item.durationSec);
 
+                const delBtn = document.createElement('button');
+                delBtn.className = 'pixel-btn px-1.5 py-0.5 text-[10px]';
+                delBtn.textContent = '削除';
+                delBtn.addEventListener('click', () => {
+                    playSound('click');
+                    showModal('記録の削除', `「${item.time} [${item.subject}] ${formatHMS(item.durationSec)}」を削除しますか？`, {
+                        showCancel: true,
+                        onOk: () => deleteLogEntry(idx)
+                    });
+                });
+
+                rightWrap.appendChild(right);
+                rightWrap.appendChild(delBtn);
+
                 li.appendChild(left);
-                li.appendChild(right);
+                li.appendChild(rightWrap);
                 logList.appendChild(li);
             });
         }
@@ -875,45 +1185,74 @@
 
         function startTimer() {
             if (isRunning) return;
+            playSound('start');
             isRunning = true;
             timerStartTime = Date.now();
-            saveActiveTimer();
-            playSound('start');
-            startPauseBtn.textContent = '一時停止';
+            try {
+                localStorage.setItem(ACTIVE_TIMER_KEY, JSON.stringify({
+                    startTime: timerStartTime,
+                    accumulatedSeconds: accumulatedSeconds,
+                    mode: timerMode
+                }));
+            } catch (e) {
+                console.warn(e);
+            }
+            const today = getTodayRecord();
+            const nowTs = Date.now();
+            const startOfDay = new Date(new Date(nowTs).getFullYear(), new Date(nowTs).getMonth(), new Date(nowTs).getDate()).getTime();
+            const noonTs = startOfDay + 12 * 3600 * 1000;
+            if (nowTs < noonTs && !today.breakState.amFirstStartTs) {
+                today.breakState.amFirstStartTs = nowTs;
+            } else if (nowTs >= noonTs && !today.breakState.pmFirstStartTs) {
+                today.breakState.pmFirstStartTs = nowTs;
+            }
+            saveData();
+
+            startPauseBtn.textContent = '計測中';
+            startPauseBtn.disabled = true;
             finishBtn.disabled = false;
-            timerStatus.textContent = timerMode === 'pomodoro' ? 'ポモドーロ集中中...' : '連続勉強中...';
+            finishBtn.classList.add('pixel-btn-accent');
+            timerStatus.textContent = timerMode === 'pomodoro' ? '25分集中モード 計測中' : '計測中';
             avatarSvg.classList.add('animate-float');
 
-            timerInterval = setInterval(syncTimerTick, 1000);
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(syncTimerTick, 500);
+            syncTimerTick();
+        }
+
+        function pauseTimer() {
+            if (!isRunning) return;
+            playSound('pause');
+            syncTimerTick();
+            isRunning = false;
+            accumulatedSeconds = elapsedSeconds;
+            timerStartTime = null;
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            try {
+                localStorage.setItem(ACTIVE_TIMER_KEY, JSON.stringify({
+                    startTime: null,
+                    accumulatedSeconds: accumulatedSeconds,
+                    mode: timerMode
+                }));
+            } catch (e) {
+                console.warn(e);
+            }
+            startPauseBtn.textContent = '再開';
+            timerStatus.textContent = '一時停止中';
+            avatarSvg.classList.remove('animate-float');
+            updateBreakTimer();
         }
 
         function syncTimerTick() {
             if (!isRunning || !timerStartTime) return;
-            const nowElapsed = Math.floor((Date.now() - timerStartTime) / 1000);
-            elapsedSeconds = accumulatedSeconds + nowElapsed;
+            elapsedSeconds = accumulatedSeconds + Math.floor((Date.now() - timerStartTime) / 1000);
             updateTimerDisplay();
-
             if (timerMode === 'pomodoro' && elapsedSeconds >= POMODORO_SECONDS) {
-                elapsedSeconds = POMODORO_SECONDS;
                 finishSession(true);
             }
-        }
-
-        function saveActiveTimer() {
-            try {
-                localStorage.setItem(ACTIVE_TIMER_KEY, JSON.stringify({
-                    isRunning,
-                    timerStartTime,
-                    accumulatedSeconds,
-                    timerMode
-                }));
-            } catch (e) {}
-        }
-
-        function clearActiveTimer() {
-            try {
-                localStorage.removeItem(ACTIVE_TIMER_KEY);
-            } catch (e) {}
         }
 
         function restoreActiveTimer() {
@@ -921,86 +1260,160 @@
                 const raw = localStorage.getItem(ACTIVE_TIMER_KEY);
                 if (!raw) return;
                 const state = JSON.parse(raw);
-                timerMode = state.timerMode || 'stopwatch';
+                timerMode = state.mode || 'stopwatch';
                 accumulatedSeconds = state.accumulatedSeconds || 0;
-
-                const modeStopwatchBtn = document.getElementById('modeStopwatch');
-                const modePomodoroBtn = document.getElementById('modePomodoro');
-                if (timerMode === 'pomodoro') {
-                    modePomodoroBtn.classList.add('pixel-btn-accent');
-                    modeStopwatchBtn.classList.remove('pixel-btn-accent');
-                }
-
-                if (state.isRunning && state.timerStartTime) {
-                    timerStartTime = state.timerStartTime;
+                if (state.startTime) {
                     isRunning = true;
-                    startPauseBtn.textContent = '一時停止';
+                    timerStartTime = state.startTime;
+                    startPauseBtn.textContent = '計測中';
+                    startPauseBtn.disabled = true;
                     finishBtn.disabled = false;
-                    timerStatus.textContent = timerMode === 'pomodoro' ? 'ポモドーロ集中中...' : '連続勉強中...';
+                    finishBtn.classList.add('pixel-btn-accent');
+                    timerStatus.textContent = timerMode === 'pomodoro' ? '25分集中モード 計測中' : '計測中';
                     avatarSvg.classList.add('animate-float');
+                    if (timerInterval) clearInterval(timerInterval);
+                    timerInterval = setInterval(syncTimerTick, 500);
                     syncTimerTick();
-                    if (isRunning) {
-                        timerInterval = setInterval(syncTimerTick, 1000);
-                    }
                 } else if (accumulatedSeconds > 0) {
                     elapsedSeconds = accumulatedSeconds;
-                    startPauseBtn.textContent = '再開';
+                    startPauseBtn.textContent = 'スタート';
+                    startPauseBtn.disabled = false;
                     finishBtn.disabled = false;
-                    timerStatus.textContent = '一時停止中（再開するか記録して終了）';
+                    finishBtn.classList.add('pixel-btn-accent');
+                    timerStatus.textContent = '待機中 - 記録して終了してください';
                     updateTimerDisplay();
                 }
-            } catch (e) {}
+            } catch (e) {
+                console.warn(e);
+            }
         }
 
-        function pauseTimer() {
-            if (!isRunning) return;
-            syncTimerTick();
-            isRunning = false;
-            accumulatedSeconds = elapsedSeconds;
-            timerStartTime = null;
-            clearInterval(timerInterval);
-            saveActiveTimer();
-            playSound('pause');
-            startPauseBtn.textContent = '再開';
-            timerStatus.textContent = '一時停止中（再開するか記録して終了）';
-            avatarSvg.classList.remove('animate-float');
+        function updateBreakTimer() {
+            const today = getTodayRecord();
+            const now = new Date();
+            const nowTs = now.getTime();
+            const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            const noonTs = startOfDay + 12 * 3600 * 1000;
+            const midnightTs = startOfDay + 24 * 3600 * 1000;
+            const isAM = nowTs < noonTs;
+            const bs = today.breakState;
+
+            if (!isRunning && bs.lastBreakTickTs) {
+                const deltaSec = Math.max(0, Math.floor((nowTs - bs.lastBreakTickTs) / 1000));
+                if (deltaSec > 0) {
+                    if (isAM && bs.amFirstStartTs) {
+                        bs.amBreakUsedSec += deltaSec;
+                    } else if (!isAM && bs.pmFirstStartTs) {
+                        bs.pmBreakUsedSec += deltaSec;
+                    }
+                    bs.lastBreakTickTs = nowTs;
+                    saveData();
+                }
+            } else {
+                bs.lastBreakTickTs = nowTs;
+            }
+
+            const amTotalBreakSec = bs.amFirstStartTs
+                ? Math.max(0, Math.floor((noonTs - bs.amFirstStartTs) / 1000) - AM_STUDY_TARGET_SEC)
+                : 0;
+            const amRemainSec = bs.amFirstStartTs ? (amTotalBreakSec - bs.amBreakUsedSec) : 0;
+
+            const pmTotalBreakSec = bs.pmFirstStartTs
+                ? Math.min(PM_BREAK_MAX_SEC, Math.max(0, Math.floor((midnightTs - bs.pmFirstStartTs) / 1000) - PM_STUDY_TARGET_SEC))
+                : 0;
+            const carrySec = (appData.carryOverBreak && bs.amFirstStartTs) ? amRemainSec : 0;
+            const pmRemainSec = bs.pmFirstStartTs
+                ? (pmTotalBreakSec + carrySec - bs.pmBreakUsedSec)
+                : (appData.carryOverBreak ? carrySec : 0);
+
+            const periodLabel = document.getElementById('breakPeriodLabel');
+            const displayEl = document.getElementById('breakTimerDisplay');
+            const tagEl = document.getElementById('breakStatusTag');
+
+            const remainSec = isAM ? amRemainSec : pmRemainSec;
+            if (periodLabel) periodLabel.textContent = isAM ? '休憩タイマー (午前)' : '休憩タイマー (午後)';
+            if (displayEl) {
+                displayEl.textContent = formatSignedHMS(remainSec);
+                displayEl.style.color = remainSec < 0 ? '#f87171' : 'var(--text-main)';
+            }
+            if (tagEl) {
+                if (isRunning) {
+                    tagEl.textContent = '停止中';
+                    tagEl.style.borderColor = 'var(--panel-border)';
+                    tagEl.style.color = 'var(--text-sub)';
+                } else if (remainSec < 0) {
+                    tagEl.textContent = '超過';
+                    tagEl.style.borderColor = '#f87171';
+                    tagEl.style.color = '#f87171';
+                } else if ((isAM && bs.amFirstStartTs) || (!isAM && bs.pmFirstStartTs)) {
+                    tagEl.textContent = '消費中';
+                    tagEl.style.borderColor = 'var(--accent)';
+                    tagEl.style.color = 'var(--accent)';
+                } else {
+                    tagEl.textContent = '待機';
+                    tagEl.style.borderColor = 'var(--panel-border)';
+                    tagEl.style.color = 'var(--text-sub)';
+                }
+            }
+            updateBalanceChart();
         }
 
         function finishSession(isPomodoroComplete = false) {
-            if (isRunning) {
-                syncTimerTick();
-                isRunning = false;
+            if (isRunning) syncTimerTick();
+            if (timerInterval) {
                 clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            isRunning = false;
+            timerStartTime = null;
+            const duration = elapsedSeconds;
+            accumulatedSeconds = 0;
+            try {
+                localStorage.removeItem(ACTIVE_TIMER_KEY);
+            } catch (e) {
+                console.warn(e);
             }
             avatarSvg.classList.remove('animate-float');
-            clearActiveTimer();
-            accumulatedSeconds = 0;
-            timerStartTime = null;
 
-            if (elapsedSeconds < 1) {
+            if (duration < 1) {
+                elapsedSeconds = 0;
                 startPauseBtn.textContent = 'スタート';
+                startPauseBtn.disabled = false;
                 finishBtn.disabled = true;
+                finishBtn.classList.remove('pixel-btn-accent');
+                timerStatus.textContent = '待機中 - スタートを押して開始';
+                updateTimerDisplay();
+                updateBreakTimer();
                 return;
             }
 
-            const duration = elapsedSeconds;
             const today = getTodayRecord();
-            const isNewRecord = duration > today.maxStreakSec;
+            const prevMax = today.maxStreakSec;
             const beforeRank = getRankInfo(appData.totalExpMinutes).currentRank;
+            const isNewRecord = duration > prevMax;
 
-            today.totalSec += duration;
-            if (isNewRecord) {
-                today.maxStreakSec = duration;
-            }
+            const now = new Date();
+            const nowTs = now.getTime();
+            const sessionId = `${nowTs}_${Math.random().toString(36).slice(2, 7)}`;
+            const sessionEndTs = nowTs;
+            const sessionStartTs = nowTs - duration * 1000;
+            today.sessions.push({
+                id: sessionId,
+                startTs: sessionStartTs,
+                endTs: sessionEndTs,
+                durationSec: duration,
+                subject: document.getElementById('subjectSelect').value,
+                manual: false
+            });
+            recalculateTodayBreakAndStats(nowTs);
             appData.totalExpMinutes += duration / 60;
             const afterRank = getRankInfo(appData.totalExpMinutes).currentRank;
             const isLevelUp = afterRank.lv > beforeRank.lv;
-
-            const now = new Date();
             const timeLabel = `${DAY_NAMES[getWeekdayIndex(now)]} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
             const subject = document.getElementById('subjectSelect').value;
 
             appData.logs.unshift({
+                sessionId: sessionId,
                 time: timeLabel,
                 subject: subject,
                 durationSec: duration,
@@ -1033,9 +1446,12 @@
 
             elapsedSeconds = 0;
             startPauseBtn.textContent = 'スタート';
+            startPauseBtn.disabled = false;
             finishBtn.disabled = true;
+            finishBtn.classList.remove('pixel-btn-accent');
             timerStatus.textContent = '待機中 - スタートを押して開始';
             updateUI();
+            updateBreakTimer();
         }
 
         /* =========================================
@@ -1046,24 +1462,25 @@
             applyTheme(appData.theme || 'matte');
             updateUI();
             restoreActiveTimer();
+            updateBreakTimer();
+            breakInterval = setInterval(updateBreakTimer, 1000);
 
             // タブやアプリに戻ってきた時に即座に時刻を同期
             document.addEventListener('visibilitychange', () => {
-                if (!document.hidden && isRunning) {
-                    syncTimerTick();
+                if (!document.hidden) {
+                    if (isRunning) syncTimerTick();
+                    updateBreakTimer();
                 }
             });
 
-            // スタート / 一時停止ボタン
+            // スタートボタン（計測中は無効化される）
             startPauseBtn.addEventListener('click', () => {
-                if (isRunning) {
-                    pauseTimer();
-                } else {
+                if (!isRunning) {
                     startTimer();
                 }
             });
 
-            // 記録して終了ボタン
+            // 記録して終了ボタン（ストップして保存し、休憩タイマーを開始）
             finishBtn.addEventListener('click', () => {
                 finishSession(false);
             });
@@ -1112,6 +1529,15 @@
                 if (appData.soundOn) playSound('click');
             });
 
+            // 休憩時間引き継ぎ ON/OFF
+            document.getElementById('carryOverToggleBtn').addEventListener('click', () => {
+                playSound('click');
+                appData.carryOverBreak = !appData.carryOverBreak;
+                saveData();
+                updateUI();
+                updateBreakTimer();
+            });
+
             // テーマ選択モーダル
             const themeModal = document.getElementById('themeModal');
             document.getElementById('themeBtn').addEventListener('click', () => {
@@ -1147,26 +1573,105 @@
                 });
             });
 
+            // 手動記録モーダル制御
+            const manualModal = document.getElementById('manualModal');
+            document.getElementById('manualRecordBtn').addEventListener('click', () => {
+                playSound('click');
+                const now = new Date();
+                const endStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                const startDate = new Date(now.getTime() - 3600 * 1000);
+                const startStr = `${String(startDate.getHours()).padStart(2, '0')}:${String(startDate.getMinutes()).padStart(2, '0')}`;
+                document.getElementById('manualStartInput').value = startStr;
+                document.getElementById('manualEndInput').value = endStr;
+                manualModal.classList.remove('hidden');
+            });
+            document.getElementById('manualCancelBtn').addEventListener('click', () => {
+                playSound('click');
+                manualModal.classList.add('hidden');
+            });
+            document.getElementById('manualSaveBtn').addEventListener('click', () => {
+                const startVal = document.getElementById('manualStartInput').value;
+                const endVal = document.getElementById('manualEndInput').value;
+                const subject = document.getElementById('manualSubjectInput').value;
+                if (!startVal || !endVal) {
+                    showModal('入力エラー', '開始時刻と終了時刻を入力してください。');
+                    return;
+                }
+                const [sh, sm] = startVal.split(':').map(Number);
+                const [eh, em] = endVal.split(':').map(Number);
+                const now = new Date();
+                const sDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), sh, sm, 0);
+                const eDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), eh, em, 0);
+                const duration = Math.floor((eDate.getTime() - sDate.getTime()) / 1000);
+
+                if (duration <= 0) {
+                    showModal('入力エラー', '終了時刻は開始時刻より後にしてください。');
+                    return;
+                }
+
+                const today = getTodayRecord();
+                const prevMax = today.maxStreakSec;
+                const beforeRank = getRankInfo(appData.totalExpMinutes).currentRank;
+                const sessionId = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+                today.sessions.push({
+                    id: sessionId,
+                    startTs: sDate.getTime(),
+                    endTs: eDate.getTime(),
+                    durationSec: duration,
+                    subject: subject,
+                    manual: true
+                });
+
+                recalculateTodayBreakAndStats(Date.now());
+                appData.totalExpMinutes += duration / 60;
+                const afterRank = getRankInfo(appData.totalExpMinutes).currentRank;
+                const isNewRecord = duration > prevMax;
+
+                const timeLabel = `${DAY_NAMES[getWeekdayIndex(now)]} ${startVal}-${endVal}`;
+                appData.logs.unshift({
+                    sessionId: sessionId,
+                    time: timeLabel,
+                    subject: `${subject}(手動)`,
+                    durationSec: duration,
+                    isNewRecord: isNewRecord
+                });
+
+                saveData();
+                manualModal.classList.add('hidden');
+                playSound(afterRank.lv > beforeRank.lv ? 'levelup' : 'finish');
+                updateUI();
+                updateBreakTimer();
+                showModal('手動記録を反映しました', `勉強時間: ${formatHMS(duration)}\n午前・午後の休憩時間と超過時間を再計算しました。`);
+            });
+
             // データ初期化ボタン
             document.getElementById('resetDataBtn').addEventListener('click', () => {
                 playSound('click');
-                showModal('データの初期化', '今週の記録と累計レベルをすべてリセットしますか？\nこの操作は取り消せません。', {
+                showModal('データの初期化', 'すべての勉強記録・週間グラフ・レベルを初期化しますか？この操作は取り消せません。', {
                     showCancel: true,
                     onOk: () => {
-                        clearInterval(timerInterval);
+                        localStorage.removeItem(STORAGE_KEY);
+                        localStorage.removeItem(ACTIVE_TIMER_KEY);
+                        if (timerInterval) {
+                            clearInterval(timerInterval);
+                            timerInterval = null;
+                        }
                         isRunning = false;
+                        timerStartTime = null;
                         elapsedSeconds = 0;
                         accumulatedSeconds = 0;
-                        timerStartTime = null;
-                        clearActiveTimer();
                         appData = createDefaultData();
                         saveData();
+                        applyTheme(appData.theme);
                         startPauseBtn.textContent = 'スタート';
+                        startPauseBtn.disabled = false;
                         finishBtn.disabled = true;
+                        finishBtn.classList.remove('pixel-btn-accent');
                         timerStatus.textContent = '待機中 - スタートを押して開始';
                         avatarSvg.classList.remove('animate-float');
-                        applyTheme(appData.theme);
                         updateUI();
+                        updateBreakTimer();
                     }
                 });
             });
