@@ -444,6 +444,9 @@
         let timerMode = 'stopwatch'; // 'stopwatch' | 'pomodoro'
         let audioCtx = null;
         const ACTIVE_TIMER_KEY = 'pixel_study_active_timer';
+
+        function getLocalDateKey(date = new Date()) {
+            const y = date.getFullYear();
             const m = String(date.getMonth() + 1).padStart(2, '0');
             const d = String(date.getDate()).padStart(2, '0');
             return `${y}-${m}-${d}`;
@@ -1049,6 +1052,123 @@
                 if (!document.hidden && isRunning) {
                     syncTimerTick();
                 }
+            });
+
+            // スタート / 一時停止ボタン
+            startPauseBtn.addEventListener('click', () => {
+                if (isRunning) {
+                    pauseTimer();
+                } else {
+                    startTimer();
+                }
+            });
+
+            // 記録して終了ボタン
+            finishBtn.addEventListener('click', () => {
+                finishSession(false);
+            });
+
+            // モード切替（通常 / 25分）
+            const modeStopwatchBtn = document.getElementById('modeStopwatch');
+            const modePomodoroBtn = document.getElementById('modePomodoro');
+
+            modeStopwatchBtn.addEventListener('click', () => {
+                if (isRunning || elapsedSeconds > 0) {
+                    showModal('モード変更', 'タイマーを終了してからモードを切り替えてください。');
+                    return;
+                }
+                playSound('click');
+                timerMode = 'stopwatch';
+                modeStopwatchBtn.classList.add('pixel-btn-accent');
+                modePomodoroBtn.classList.remove('pixel-btn-accent');
+                updateTimerDisplay();
+            });
+
+            modePomodoroBtn.addEventListener('click', () => {
+                if (isRunning || elapsedSeconds > 0) {
+                    showModal('モード変更', 'タイマーを終了してからモードを切り替えてください。');
+                    return;
+                }
+                playSound('click');
+                timerMode = 'pomodoro';
+                modePomodoroBtn.classList.add('pixel-btn-accent');
+                modeStopwatchBtn.classList.remove('pixel-btn-accent');
+                updateTimerDisplay();
+            });
+
+            // 全画面（集中）モード切替
+            const fullscreenBtn = document.getElementById('fullscreenBtn');
+            fullscreenBtn.addEventListener('click', () => {
+                playSound('click');
+                const isFocus = document.body.classList.toggle('focus-mode');
+                fullscreenBtn.textContent = isFocus ? '戻す' : '全画面';
+            });
+
+            // 効果音 ON/OFF
+            document.getElementById('soundToggleBtn').addEventListener('click', () => {
+                appData.soundOn = !appData.soundOn;
+                saveData();
+                updateUI();
+                if (appData.soundOn) playSound('click');
+            });
+
+            // テーマ選択モーダル
+            const themeModal = document.getElementById('themeModal');
+            document.getElementById('themeBtn').addEventListener('click', () => {
+                playSound('click');
+                themeModal.classList.remove('hidden');
+            });
+            document.getElementById('closeThemeModal').addEventListener('click', () => {
+                playSound('click');
+                themeModal.classList.add('hidden');
+            });
+            document.querySelectorAll('.theme-option').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    playSound('click');
+                    applyTheme(btn.getAttribute('data-set-theme'));
+                });
+            });
+
+            // 目標設定ボタン
+            document.getElementById('goalEditBtn').addEventListener('click', () => {
+                playSound('click');
+                showModal('1日の目標設定', '1日の目標勉強時間を「分」単位で入力してください。', {
+                    showInput: true,
+                    showCancel: true,
+                    defaultValue: appData.dailyGoalMinutes,
+                    onOk: (val) => {
+                        const mins = parseInt(val, 10);
+                        if (!isNaN(mins) && mins >= 1 && mins <= 1440) {
+                            appData.dailyGoalMinutes = mins;
+                            saveData();
+                            updateUI();
+                        }
+                    }
+                });
+            });
+
+            // データ初期化ボタン
+            document.getElementById('resetDataBtn').addEventListener('click', () => {
+                playSound('click');
+                showModal('データの初期化', '今週の記録と累計レベルをすべてリセットしますか？\nこの操作は取り消せません。', {
+                    showCancel: true,
+                    onOk: () => {
+                        clearInterval(timerInterval);
+                        isRunning = false;
+                        elapsedSeconds = 0;
+                        accumulatedSeconds = 0;
+                        timerStartTime = null;
+                        clearActiveTimer();
+                        appData = createDefaultData();
+                        saveData();
+                        startPauseBtn.textContent = 'スタート';
+                        finishBtn.disabled = true;
+                        timerStatus.textContent = '待機中 - スタートを押して開始';
+                        avatarSvg.classList.remove('animate-float');
+                        applyTheme(appData.theme);
+                        updateUI();
+                    }
+                });
             });
         });
     </script>
