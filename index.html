@@ -249,6 +249,9 @@
 
             <!-- ツールボタン群 (サウンド / テーマ) -->
             <div class="flex items-center gap-2">
+                <button id="notifyToggleBtn" class="pixel-btn px-2 py-1.5 text-xs sm:text-sm" title="常設通知 ON/OFF">
+                    通知: OFF
+                </button>
                 <button id="soundToggleBtn" class="pixel-btn px-2 py-1.5 text-xs sm:text-sm" title="効果音 ON/OFF">
                     音: ON
                 </button>
@@ -523,10 +526,48 @@
         let isRunning = false;
         let timerMode = 'stopwatch'; // 'stopwatch' | 'pomodoro'
         let audioCtx = null;
+        let activeNotification = null;
+        let lastNotifySecond = -1;
         const ACTIVE_TIMER_KEY = 'pixel_study_active_timer';
         const AM_STUDY_TARGET_SEC = 3 * 3600;
         const PM_STUDY_TARGET_SEC = 6 * 3600;
         const PM_BREAK_MAX_SEC = 6 * 3600;
+
+        /* =========================================
+           常設通知 (Notification API)
+           ========================================= */
+        function updateNotification(title, body) {
+            // タブタイトルにも現在時刻を反映（PCで別タブ閲覧時に便利）
+            document.title = `${title} | PIXEL STUDY`;
+
+            if (!appData || !appData.notifyOn) return;
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+            try {
+                // 同じ tag を使うことで通知を増やさず常設表示として上書き更新する
+                activeNotification = new Notification(title, {
+                    body: body,
+                    tag: 'pixel-study-timer-live',
+                    renotify: false,
+                    silent: true,
+                    requireInteraction: false
+                });
+            } catch (e) {
+                console.warn('Notification error:', e);
+            }
+        }
+
+        function clearLiveNotification() {
+            document.title = 'PIXEL STUDY TIMER';
+            if (activeNotification) {
+                try {
+                    activeNotification.close();
+                } catch (e) {
+                    console.warn(e);
+                }
+                activeNotification = null;
+            }
+        }
 
         /* =========================================
            効果音 (Web Audio API)
@@ -644,6 +685,7 @@
                 weekStart: getMondayKey(),
                 theme: 'matte',
                 soundOn: true,
+                notifyOn: false,
                 carryOverBreak: true, // 午前のあまり/超過を午後に引き継ぐ
                 dailyGoalMinutes: 60,
                 totalExpMinutes: 0,
@@ -665,6 +707,7 @@
                     const resetData = createDefaultData();
                     resetData.theme = parsed.theme || 'matte';
                     resetData.soundOn = parsed.soundOn !== undefined ? parsed.soundOn : true;
+                    resetData.notifyOn = parsed.notifyOn !== undefined ? parsed.notifyOn : false;
                     resetData.carryOverBreak = parsed.carryOverBreak !== undefined ? parsed.carryOverBreak : true;
                     resetData.dailyGoalMinutes = parsed.dailyGoalMinutes || 60;
                     resetData.totalExpMinutes = parsed.totalExpMinutes || 0;
@@ -950,8 +993,12 @@
         }
 
         function updateUI() {
-            // サウンドボタン & 引継ボタン
+            // サウンドボタン & 通知ボタン & 引継ボタン
             document.getElementById('soundToggleBtn').textContent = appData.soundOn ? '音: ON' : '音: OFF';
+            const notifyBtn = document.getElementById('notifyToggleBtn');
+            if (notifyBtn) {
+                notifyBtn.textContent = appData.notifyOn ? '通知: ON' : '通知: OFF';
+            }
             const carryBtn = document.getElementById('carryOverToggleBtn');
             if (carryBtn) {
                 carryBtn.textContent = appData.carryOverBreak ? '引継: ON' : '引継: OFF';
@@ -1250,6 +1297,17 @@
             if (!isRunning || !timerStartTime) return;
             elapsedSeconds = accumulatedSeconds + Math.floor((Date.now() - timerStartTime) / 1000);
             updateTimerDisplay();
+
+            // 1秒ごとに常設通知を更新
+            if (elapsedSeconds !== lastNotifySecond) {
+                lastNotifySecond = elapsedSeconds;
+                const timeStr = timerMode === 'pomodoro'
+                    ? formatHMS(Math.max(0, POMODORO_SECONDS - elapsedSeconds))
+                    : formatHMS(elapsedSeconds);
+                const subject = document.getElementById('subjectSelect').value;
+                updateNotification(`勉強中 ${timeStr}`, `科目: ${subject} (${timerMode === 'pomodoro' ? '25分モード' : '通常モード'})`);
+            }
+
             if (timerMode === 'pomodoro' && elapsedSeconds >= POMODORO_SECONDS) {
                 finishSession(true);
             }
@@ -1355,6 +1413,17 @@
                     tagEl.style.color = 'var(--text-sub)';
                 }
             }
+
+            // 勉強タイマーが止まっている間は休憩タイマーを通知に表示
+            if (!isRunning) {
+                if ((isAM && bs.amFirstStartTs) || (!isAM && bs.pmFirstStartTs)) {
+                    const label = remainSec < 0 ? '休憩超過' : '休憩中';
+                    updateNotification(`${label} ${formatSignedHMS(remainSec)}`, `${isAM ? '午前' : '午後'}の休憩タイマー`);
+                } else if (!appData.notifyOn) {
+                    document.title = 'PIXEL STUDY TIMER';
+                }
+            }
+
             updateBalanceChart();
         }
 
@@ -1527,6 +1596,41 @@
                 saveData();
                 updateUI();
                 if (appData.soundOn) playSound('click');
+            });
+
+            // 常設通知 ON/OFF
+            document.getElementById('notifyToggleBtn').addEventListener('click', () => {
+                playSound('click');
+                if (!('Notification' in window)) {
+                    showModal('通知非対応', 'お使いのブラウザは通知機能に対応していません。\nタブのタイトル表示でタイマーを確認できます。');
+                    return;
+                }
+                if (appData.notifyOn) {
+                    appData.notifyOn = false;
+                    clearLiveNotification();
+                    saveData();
+                    updateUI();
+                    return;
+                }
+                if (Notification.permission === 'granted') {
+                    appData.notifyOn = true;
+                    saveData();
+                    updateUI();
+                    updateNotification('通知をONにしました', '勉強中・休憩中のタイマーをここに表示します。');
+                } else if (Notification.permission === 'denied') {
+                    showModal('通知がブロックされています', 'ブラウザの設定からこのサイトの通知を許可してください。');
+                } else {
+                    Notification.requestPermission().then(permission => {
+                        if (permission === 'granted') {
+                            appData.notifyOn = true;
+                            saveData();
+                            updateUI();
+                            updateNotification('通知をONにしました', '勉強中・休憩中のタイマーをここに表示します。');
+                        } else {
+                            showModal('通知が許可されませんでした', '通知を使うにはブラウザの許可が必要です。');
+                        }
+                    });
+                }
             });
 
             // 休憩時間引き継ぎ ON/OFF
