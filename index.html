@@ -1546,7 +1546,8 @@
                 localStorage.setItem(ACTIVE_TIMER_KEY, JSON.stringify({
                     startTime: timerStartTime,
                     accumulatedSeconds: accumulatedSeconds,
-                    mode: timerMode
+                    mode: timerMode,
+                    pomodoroMinutes: pomodoroMinutes
                 }));
             } catch (e) {
                 console.warn(e);
@@ -1588,7 +1589,8 @@
                 localStorage.setItem(ACTIVE_TIMER_KEY, JSON.stringify({
                     startTime: null,
                     accumulatedSeconds: accumulatedSeconds,
-                    mode: timerMode
+                    mode: timerMode,
+                    pomodoroMinutes: pomodoroMinutes
                 }));
             } catch (e) {
                 console.warn(e);
@@ -1750,18 +1752,18 @@
             updateBalanceChart();
         }
 
-        function startTimer() {
-            if (isRunning) return;
-            playSound('start');
-            isRunning = true;
-            timerStartTime = Date.now();
+        function finishSession(isPomodoroComplete = false) {
+            if (isRunning) syncTimerTick();
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            isRunning = false;
+            timerStartTime = null;
+            const duration = elapsedSeconds;
+            accumulatedSeconds = 0;
             try {
-                localStorage.setItem(ACTIVE_TIMER_KEY, JSON.stringify({
-                    startTime: timerStartTime,
-                    accumulatedSeconds: accumulatedSeconds,
-                    mode: timerMode,
-                    pomodoroMinutes: pomodoroMinutes
-                }));
+                localStorage.removeItem(ACTIVE_TIMER_KEY);
             } catch (e) {
                 console.warn(e);
             }
